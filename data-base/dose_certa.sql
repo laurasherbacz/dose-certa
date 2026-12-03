@@ -220,17 +220,29 @@ CREATE TABLE compartilhamento_acesso (
 --     Perguntas frequentes gerenciadas pelo administrador.
 --     Telas: faq.html, admin/faqs.html
 -- ---------------------------------------------------------------------
+CREATE TABLE categoria_faq (
+  id_categoria_faq INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  nome             VARCHAR(80) NOT NULL,
+  ativo            TINYINT(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (id_categoria_faq),
+  UNIQUE KEY uk_categoria_faq_nome (nome)
+) ENGINE=InnoDB;
+
 CREATE TABLE faq (
-  id_faq      INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  id_admin    INT UNSIGNED NULL,                      -- administrador que criou
-  pergunta    VARCHAR(255) NOT NULL,
-  resposta    TEXT NOT NULL,
-  publicada   TINYINT(1) NOT NULL DEFAULT 0,          -- 0 = rascunho
-  ordem       INT UNSIGNED NOT NULL DEFAULT 0,
-  criado_em   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  id_faq           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  id_admin         INT UNSIGNED NULL,                 -- administrador que criou
+  id_categoria_faq INT UNSIGNED NULL,
+  pergunta         VARCHAR(255) NOT NULL,
+  resposta         TEXT NOT NULL,
+  publicada        TINYINT(1) NOT NULL DEFAULT 0,     -- 0 = rascunho
+  ordem            INT UNSIGNED NOT NULL DEFAULT 0,
+  criado_em        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id_faq),
   CONSTRAINT fk_faq_admin FOREIGN KEY (id_admin)
     REFERENCES usuario (id_usuario)
+    ON UPDATE CASCADE ON DELETE SET NULL,
+  CONSTRAINT fk_faq_categoria FOREIGN KEY (id_categoria_faq)
+    REFERENCES categoria_faq (id_categoria_faq)
     ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB;
 

@@ -26,6 +26,72 @@ $route = new Router(url("api"),":");
 $route->namespace("Source\Controller");
 // localhost/acme-3am/api/hello
 $route->get("/hello", "Api:hello");
+
+// Medicamentos em uso e catálogo mantido pela administração
+$route->group("/medicamentos");
+$route->get("/list/{medicamento_id}", "Medicamentos:listById");
+$route->get("/list", "Medicamentos:listAll");
+$route->get("/list/paginator/{page}/{per_page}", "Medicamentos:listPaginator");
+$route->post("/", "Medicamentos:insert");
+$route->put("/{medicamento_id}", "Medicamentos:update");
+$route->delete("/{medicamento_id}", "Medicamentos:delete");
+$route->group(null);
+
+$route->group("/horarios-medicamentos");
+$route->get("/list", "HorariosMedicamentos:listAll");
+$route->get("/list/{id_horario}", "HorariosMedicamentos:listById");
+$route->post("/", "HorariosMedicamentos:insert");
+$route->put("/{id_horario}", "HorariosMedicamentos:update");
+$route->delete("/{id_horario}", "HorariosMedicamentos:delete");
+$route->group(null);
+
+$route->group("/receitas");
+$route->get("/list", "Receitas:list");
+$route->get("/list/{id_receita}", "Receitas:listById");
+$route->post("/", "Receitas:insert");
+$route->put("/{id_receita}", "Receitas:update");
+$route->delete("/{id_receita}", "Receitas:delete");
+$route->group(null);
+
+$route->group("/receitas-medicamentos");
+$route->get("/list", "ReceitasMedicamentos:list");
+$route->get("/list/{id_receita}", "ReceitasMedicamentos:listById");
+$route->post("/", "ReceitasMedicamentos:insert");
+$route->put("/{id_receita}/{id_medicamento}", "ReceitasMedicamentos:update");
+$route->delete("/{id_receita}/{id_medicamento}", "ReceitasMedicamentos:delete");
+$route->group(null);
+
+$route->group("/gastos");
+$route->get("/list", "Gastos:list");
+$route->get("/list/{id_gasto}", "Gastos:listById");
+$route->post("/", "Gastos:insert");
+$route->put("/{id_gasto}", "Gastos:update");
+$route->delete("/{id_gasto}", "Gastos:delete");
+$route->group(null);
+
+$route->group("/compartilhamentos-acesso");
+$route->get("/list", "CompartilhamentosAcesso:list");
+$route->get("/list/{id_compartilhamento}", "CompartilhamentosAcesso:listById");
+$route->post("/", "CompartilhamentosAcesso:insert");
+$route->put("/{id_compartilhamento}", "CompartilhamentosAcesso:update");
+$route->delete("/{id_compartilhamento}", "CompartilhamentosAcesso:delete");
+$route->group(null);
+
+$route->group("/registros-doses");
+$route->post("/gerar/{id_titular}/{data_prevista}", "RegistrosDoses:generateForDate");
+$route->get("/{id_titular}/{data_prevista}", "RegistrosDoses:listByDate");
+$route->put("/{id_registro}", "RegistrosDoses:markStatus");
+$route->group(null);
+
+$route->group("/catalogo-medicamentos");
+$route->get("/list/{catalogo_id}", "CatalogoMedicamentos:listById");
+$route->get("/list", "CatalogoMedicamentos:listAll");
+$route->get("/list/paginator/{page}/{per_page}", "CatalogoMedicamentos:listPaginator");
+$route->post("/", "CatalogoMedicamentos:insert");
+$route->put("/{catalogo_id}", "CatalogoMedicamentos:update");
+$route->delete("/{catalogo_id}", "CatalogoMedicamentos:delete");
+$route->group(null);
+
 $route->get("/products", "Products:productsList");
 $route->get("/products/menu", "Products:productsMenu");
 $route->get("/products/list/{productId}","Products:productsListById");

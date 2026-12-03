@@ -1,200 +1,358 @@
 <?php
+
 namespace Source\Models;
 
-use Source\Core\Model;
+use PDO;
+use PDOException;
+use Source\Core\Connect;
 
-class Medicamento 
+class Medicamento
 {
-    private ?int $id_medicamento;
-    private ?int $id_usuario; 
-    private ?string $nome;
-    private ?string $dosagem; 
-    private ?int $quantidade_por_dose; 
-    private ?int $data_inicio; 
-    private ?int $duracao_dias; 
-    private ?int $valor_pago; 
-    private ?int $exige_receita; 
-    private ?int $ativo; 
+    private ?int $id_medicamento = null;
+    private ?int $id_usuario = null;
+    private ?int $id_catalogo = null;
+    private ?string $nome = null;
+    private ?string $dosagem = null;
+    private ?string $unidade = null;
+    private ?int $quantidade_por_dose = null;
+    private ?string $data_inicio = null;
+    private ?int $duracao_dias = null;
+    private ?int $estoque_atual = null;
+    private ?int $estoque_minimo = null;
+    private ?float $valor_pago = null;
+    private ?int $exige_receita = null;
+    private ?int $ativo = null;
+    private ?string $errorMessage = null;
 
-    public function __construct(?int $id_medicamento = null, ?int $id_usuario = null, ?string $nome = null, ?string $dosagem = null, ?int $quantidade_por_dose = null, ?int $data_inicio = null, ?int $duracao_dias = null, ?int $valor_pago = null, ?int $exige_receita = null, ?int $ativo = null) 
-    {
+    public function __construct(
+        ?int $id_medicamento = null,
+        ?int $id_usuario = null,
+        ?string $nome = null,
+        ?string $dosagem = null,
+        ?int $quantidade_por_dose = null,
+        ?string $data_inicio = null,
+        ?int $duracao_dias = null,
+        ?float $valor_pago = null,
+        ?int $exige_receita = null,
+        ?int $ativo = null,
+        ?int $id_catalogo = null,
+        ?string $unidade = null,
+        ?int $estoque_atual = null,
+        ?int $estoque_minimo = null
+    ) {
         $this->id_medicamento = $id_medicamento;
         $this->id_usuario = $id_usuario;
+        $this->id_catalogo = $id_catalogo;
         $this->nome = $nome;
         $this->dosagem = $dosagem;
+        $this->unidade = $unidade;
         $this->quantidade_por_dose = $quantidade_por_dose;
         $this->data_inicio = $data_inicio;
         $this->duracao_dias = $duracao_dias;
+        $this->estoque_atual = $estoque_atual;
+        $this->estoque_minimo = $estoque_minimo;
         $this->valor_pago = $valor_pago;
         $this->exige_receita = $exige_receita;
         $this->ativo = $ativo;
     }
 
-    public function getIdMedicamento(): int 
+    public function getIdUsuario(): ?int
     {
-        return $this->id_medicamento; 
+        return $this->id_usuario;
     }
 
-    public function getIdUsuario(): int 
+    public function getIdMedicamento(): ?int
     {
-        return $this->id_usuario; 
+        return $this->id_medicamento;
     }
 
-    public function getNome(): string 
+    public function getIdCatalogo(): ?int
     {
-        return $this->nome; 
+        return $this->id_catalogo;
     }
 
-    public function getDosagem(): string 
+    public function getNome(): ?string
     {
-        return $this->dosagem; 
+        return $this->nome;
     }
 
-    public function getQuantidadePorDose(): int 
+    public function getDosagem(): ?string
     {
-        return $this->quantidade_por_dose; 
+        return $this->dosagem;
     }
 
-    public function getDataInicio(): int 
+    public function getUnidade(): ?string
     {
-        return $this->data_inicio; 
+        return $this->unidade;
     }
 
-    public function getDuracaoDias(): int 
+    public function getQuantidadePorDose(): ?int
     {
-        return $this->duracao_dias; 
+        return $this->quantidade_por_dose;
     }
 
-    public function getValorPago(): int 
+    public function getDataInicio(): ?string
     {
-        return $this->valor_pago; 
+        return $this->data_inicio;
     }
 
-    public function getExigeReceita(): int 
+    public function getDuracaoDias(): ?int
     {
-        return $this->exige_receita; 
+        return $this->duracao_dias;
     }
 
-    public function getAtivo(): int 
+    public function getEstoqueAtual(): ?int
     {
-        return $this->ativo; 
+        return $this->estoque_atual;
     }
 
-    public function setIdMedicamento(int $id_medicamento): void 
+    public function getEstoqueMinimo(): ?int
     {
-        $this->id_medicamento = $id_medicamento; 
+        return $this->estoque_minimo;
     }
 
-    public function setIdUsuario(int $id_usuario): void 
+    public function getValorPago(): ?float
     {
-        $this->id_usuario = $id_usuario; 
+        return $this->valor_pago;
     }
 
-    public function setNome(string $nome): void 
+    public function getExigeReceita(): ?int
     {
-        $this->nome = $nome; 
+        return $this->exige_receita;
     }
 
-    public function setDosagem(string $dosagem): void 
+    public function getAtivo(): ?int
     {
-        $this->dosagem = $dosagem; 
+        return $this->ativo;
     }
 
-    public function setQuantidadePorDose(int $quantidade_por_dose): void 
+    public function setIdMedicamento(int $id): void
     {
-        $this->quantidade_por_dose = $quantidade_por_dose; 
+        $this->id_medicamento = $id;
     }
 
-    public function setDataInicio(int $data_inicio): void 
+    public function setIdUsuario(int $id): void
     {
-        $this->data_inicio = $data_inicio; 
+        $this->id_usuario = $id;
     }
 
-    public function setDuracaoDias(int $duracao_dias): void 
+    public function setIdCatalogo(?int $id): void
     {
-        $this->duracao_dias = $duracao_dias; 
+        $this->id_catalogo = $id;
     }
 
-    public function setValorPago(int $valor_pago): void 
+    public function setNome(string $nome): void
     {
-        $this->valor_pago = $valor_pago; 
+        $this->nome = $nome;
     }
 
-    public function setExigeReceita(int $exige_receita): void 
+    public function setDosagem(string $dosagem): void
     {
-        $this->exige_receita = $exige_receita; 
+        $this->dosagem = $dosagem;
     }
 
-    public function setAtivo(int $ativo): void 
+    public function setUnidade(string $unidade): void
     {
-        $this->ativo = $ativo; 
+        $this->unidade = $unidade;
     }
 
-    public function listAll(): array 
+    public function setQuantidadePorDose(int $quantidade): void
     {
-        $query = "SELECT * FROM medicamento .*, usuario.nome AS nome_usuario FROM medicamento 
-                  INNER JOIN usuario ON medicamento.id_usuario = usuario.id_usuario";
-        $stmt = Connect::getInstance()->prepare($query);
-        return $stmt->fetchAll(); 
+        $this->quantidade_por_dose = $quantidade;
     }
 
-    public function listById(int $id): object | false
+    public function setDataInicio(string $data): void
     {
-        $query = "SELECT * FROM medicamentos WHERE id_medicamento = :id";
-        $stmt = Connect::getInstance()->prepare($query);
-        $stmt->bindParam(':id', $id);
-        $stmt->execute();
-        return $stmt->fetch();
+        $this->data_inicio = $data;
     }
 
-    public function insert(): bool 
+    public function setDuracaoDias(?int $dias): void
     {
-        $query = "INSERT INTO medicamento(id_usuario, nome, dosagem, quantidade_por_dose, data_inicio, duracao_dias, valor_pago, exige_receita, ativo) 
-                  VALUES (:id_usuario, :nome, :dosagem, :quantidade_por_dose, :data_inicio, :duracao_dias, :valor_pago, :exige_receita, :ativo)";
+        $this->duracao_dias = $dias;
+    }
 
-        $stmt = Connect::getInstance()->prepare($query);
+    public function setEstoqueAtual(int $estoque): void
+    {
+        $this->estoque_atual = $estoque;
+    }
 
-        $stmt->bindParam(':id_usuario', $this->id_usuario);
-        $stmt->bindParam(':nome', $this->nome);
-        $stmt->bindParam(':dosagem', $this->dosagem);
-        $stmt->bindParam(':quantidade_por_dose', $this->quantidade_por_dose);
-        $stmt->bindParam(':data_inicio', $this->data_inicio);
-        $stmt->bindParam(':duracao_dias', $this->duracao_dias);
-        $stmt->bindParam(':valor_pago', $this->valor_pago);
-        $stmt->bindParam(':exige_receita', $this->exige_receita);
-        $stmt->bindParam(':ativo', $this->ativo);
+    public function setEstoqueMinimo(int $estoque): void
+    {
+        $this->estoque_minimo = $estoque;
+    }
 
-        if(!$stmt->execute()){
+    public function setValorPago(float $valor): void
+    {
+        $this->valor_pago = $valor;
+    }
+
+    public function setExigeReceita(int $exige): void
+    {
+        $this->exige_receita = $exige;
+    }
+
+    public function setAtivo(int $ativo): void
+    {
+        $this->ativo = $ativo;
+    }
+
+    public function getErrorMessage(): ?string
+    {
+        return $this->errorMessage;
+    }
+
+    public function listAll(int $idUsuario): array
+    {
+        try {
+            $query = "SELECT * FROM medicamento
+                      WHERE id_usuario = :id_usuario AND ativo = 1
+                      ORDER BY id_medicamento ASC";
+            $stmt = Connect::getInstance()->prepare($query);
+            $stmt->bindValue(':id_usuario', $idUsuario, PDO::PARAM_INT);
+            $stmt->execute();
+            return $stmt->fetchAll();
+        } catch (PDOException $exception) {
+            $this->errorMessage = $exception->getMessage();
+            return [];
+        }
+    }
+
+    public function listById(int $id, int $idUsuario): object|false
+    {
+        try {
+            $query = "SELECT * FROM medicamento
+                      WHERE id_medicamento = :id
+                        AND id_usuario = :id_usuario
+                        AND ativo = 1
+                      LIMIT 1";
+            $stmt = Connect::getInstance()->prepare($query);
+            $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+            $stmt->bindValue(':id_usuario', $idUsuario, PDO::PARAM_INT);
+            $stmt->execute();
+            return $stmt->fetch();
+        } catch (PDOException $exception) {
+            $this->errorMessage = $exception->getMessage();
             return false;
         }
-
-        $this->id_medicamento = Connect::getInstance()->lastInsertId();
-        return true;
-    }
-        public function update(array $data): bool
-        {
-            $query = "UPDATE medicamento SET nome = :nome, dosagem = :dosagem, quantidade_por_dose = :quantidade_por_dose, data_inicio = :data_inicio, duracao_dias = :duracao_dias, valor_pago = :valor_pago, exige_receita = :exige_receita, ativo = :ativo WHERE id_medicamento = :id_medicamento";
-            $stmt = Connect::getInstance()->prepare($query);
-
-            $stmt->bindParam(':id_medicamento', $data['id_medicamento']);
-            $stmt->bindParam(':nome', $data['nome']);   
-            $stmt->bindParam(':dosagem', $data['dosagem']);
-            $stmt->bindParam(':quantidade_por_dose', $data['quantidade_por_dose']);
-            $stmt->bindParam(':data_inicio', $data['data_inicio']);
-            $stmt->bindParam(':duracao_dias', $data['duracao_dias']);
-            $stmt->bindParam(':valor_pago', $data['valor_pago']);
-            $stmt->bindParam(':exige_receita', $data['exige_receita']);
-            $stmt->bindParam(':ativo', $data['ativo']);
-
-            return $stmt->execute();
-        }
-
-        public function delete(int $id): bool
-        {
-            $query = "UPDATE medicamento SET ativo = 0 WHERE id_medicamento = :id_medicamento";
-            $stmt = Connect::getInstance()->prepare($query);
-            $stmt->bindParam(':id_medicamento', $id);
-            return $stmt->execute();
-        }
     }
 
+    public function listPaginator(int $page, int $perPage, int $idUsuario): array
+    {
+        try {
+            $connection = Connect::getInstance();
+            $count = $connection->prepare(
+                "SELECT COUNT(*) FROM medicamento
+                 WHERE id_usuario = :id_usuario AND ativo = 1"
+            );
+            $count->bindValue(':id_usuario', $idUsuario, PDO::PARAM_INT);
+            $count->execute();
+            $total = (int)$count->fetchColumn();
+
+            $query = "SELECT * FROM medicamento
+                      WHERE id_usuario = :id_usuario AND ativo = 1
+                      ORDER BY id_medicamento ASC
+                      LIMIT :limit OFFSET :offset";
+            $stmt = $connection->prepare($query);
+            $stmt->bindValue(':id_usuario', $idUsuario, PDO::PARAM_INT);
+            $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+            $stmt->bindValue(':offset', ($page - 1) * $perPage, PDO::PARAM_INT);
+            $stmt->execute();
+
+            return [
+                'page' => $page,
+                'perPage' => $perPage,
+                'total' => $total,
+                'data' => $stmt->fetchAll()
+            ];
+        } catch (PDOException $exception) {
+            $this->errorMessage = $exception->getMessage();
+            return [];
+        }
+    }
+
+    public function insert(): bool
+    {
+        try {
+            $query = "INSERT INTO medicamento
+                      (id_usuario, id_catalogo, nome, dosagem, unidade,
+                       quantidade_por_dose, data_inicio, duracao_dias,
+                       estoque_atual, estoque_minimo, valor_pago, exige_receita)
+                      VALUES
+                      (:id_usuario, :id_catalogo, :nome, :dosagem, :unidade,
+                       :quantidade_por_dose, :data_inicio, :duracao_dias,
+                       :estoque_atual, :estoque_minimo, :valor_pago, :exige_receita)";
+            $stmt = Connect::getInstance()->prepare($query);
+            $stmt->execute($this->values());
+            $this->id_medicamento = (int)Connect::getInstance()->lastInsertId();
+            return true;
+        } catch (PDOException $exception) {
+            $this->errorMessage = $exception->getMessage();
+            return false;
+        }
+    }
+
+    public function update(array $data, int $id, int $idUsuario): bool
+    {
+        try {
+            $query = "UPDATE medicamento SET
+                        id_catalogo = :id_catalogo,
+                        nome = :nome,
+                        dosagem = :dosagem,
+                        unidade = :unidade,
+                        quantidade_por_dose = :quantidade_por_dose,
+                        data_inicio = :data_inicio,
+                        duracao_dias = :duracao_dias,
+                        estoque_atual = :estoque_atual,
+                        estoque_minimo = :estoque_minimo,
+                        valor_pago = :valor_pago,
+                        exige_receita = :exige_receita
+                      WHERE id_medicamento = :id
+                        AND id_usuario = :id_usuario
+                        AND ativo = 1";
+            $values = $data;
+            $values[':id'] = $id;
+            $values[':id_usuario'] = $idUsuario;
+            $stmt = Connect::getInstance()->prepare($query);
+            return $stmt->execute($values);
+        } catch (PDOException $exception) {
+            $this->errorMessage = $exception->getMessage();
+            return false;
+        }
+    }
+
+    public function delete(int $id, int $idUsuario): bool
+    {
+        try {
+            $query = "UPDATE medicamento SET ativo = 0
+                      WHERE id_medicamento = :id
+                        AND id_usuario = :id_usuario
+                        AND ativo = 1";
+            $stmt = Connect::getInstance()->prepare($query);
+            $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+            $stmt->bindValue(':id_usuario', $idUsuario, PDO::PARAM_INT);
+            $stmt->execute();
+            return $stmt->rowCount() > 0;
+        } catch (PDOException $exception) {
+            $this->errorMessage = $exception->getMessage();
+            return false;
+        }
+    }
+
+    private function values(): array
+    {
+        return [
+            ':id_usuario' => $this->id_usuario,
+            ':id_catalogo' => $this->id_catalogo,
+            ':nome' => $this->nome,
+            ':dosagem' => $this->dosagem,
+            ':unidade' => $this->unidade,
+            ':quantidade_por_dose' => $this->quantidade_por_dose,
+            ':data_inicio' => $this->data_inicio,
+            ':duracao_dias' => $this->duracao_dias,
+            ':estoque_atual' => $this->estoque_atual,
+            ':estoque_minimo' => $this->estoque_minimo,
+            ':valor_pago' => $this->valor_pago,
+            ':exige_receita' => $this->exige_receita
+        ];
+    }
+}
