@@ -86,7 +86,6 @@ $route->group(null);
 $route->group("/catalogo-medicamentos");
 $route->get("/list/{catalogo_id}", "CatalogoMedicamentos:listById");
 $route->get("/list", "CatalogoMedicamentos:listAll");
-$route->get("/list/paginator/{page}/{per_page}", "CatalogoMedicamentos:listPaginator");
 $route->post("/", "CatalogoMedicamentos:insert");
 $route->put("/{catalogo_id}", "CatalogoMedicamentos:update");
 $route->delete("/{catalogo_id}", "CatalogoMedicamentos:delete");

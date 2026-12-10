@@ -71,3 +71,13 @@ $usuario = new User();
 ---
 
 > 📚 Acesse cada subpasta para entender sua responsabilidade em detalhes.
+
+## Rotas de usuário
+
+- `GET /users/list` retorna somente contagens agregadas de usuários comuns e administradores ativos, sem dados das contas.
+- `POST /register` cadastra um usuário comum; `POST /login` autentica usuário comum.
+- `POST /login-admin` autentica um administrador.
+- `PUT /update` atualiza o perfil do usuário autenticado; `PUT /update-admin` atualiza o perfil do administrador autenticado.
+- `POST /register-admin` exige Bearer Token de admin para cadastrar novos admins. Na configuração inicial, aceita `X-Admin-Setup-Token` uma única vez.
+
+Configure `DOSE_CERTA_ADMIN_SETUP_TOKEN` no ambiente do Apache antes de usar a configuração inicial. O banco principal precisa conter a linha inicial de `admin_setup_state` definida em `data-base/dose_certa.sql`.

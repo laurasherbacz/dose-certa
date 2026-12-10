@@ -25,6 +25,12 @@ CREATE TABLE usuario (
   UNIQUE KEY uk_usuario_email (email)
 ) ENGINE=InnoDB;
 
+CREATE TABLE admin_setup_state (
+  id               TINYINT UNSIGNED NOT NULL,
+  setup_completed  TINYINT(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB;
+
 -- ---------------------------------------------------------------------
 -- 2. CATEGORIA_MEDICAMENTO
 --    Classificação terapêutica (ex.: Anti-hipertensivo).
@@ -344,6 +350,8 @@ SELECT id_usuario, DATE_FORMAT(data_compra, '%Y-%m') AS mes,
 -- Obs.: senha_hash abaixo é fictício; a aplicação deve gravar hash real
 --       (ex.: bcrypt) gerado no back-end.
 -- =====================================================================
+INSERT INTO admin_setup_state (id, setup_completed) VALUES (1, 0);
+
 INSERT INTO usuario (nome, email, senha_hash, endereco, perfil, aceitou_termos, criado_em) VALUES
  ('Administrador', 'admin@dosecerta.com', '$2b$10$EXEMPLO_HASH_ADMIN_000000000000000000000000000000', NULL, 'ADMIN', 1, '2026-11-01 09:00:00'),
  ('Maria Helena',  'maria@email.com', '$2b$10$EXEMPLO_HASH_MARIA_000000000000000000000000000000', 'Rua Exemplo, 123 - Porto Alegre/RS', 'USUARIO', 1, '2026-11-12 10:00:00'),
@@ -395,12 +403,18 @@ INSERT INTO registro_dose (id_horario, data_prevista, status, data_hora_tomada, 
  (3, CURRENT_DATE(), 'PENDENTE', NULL,  NULL),
  (2, CURRENT_DATE(), 'PENDENTE', NULL,  NULL);
 
-INSERT INTO faq (id_admin, pergunta, resposta, publicada, ordem) VALUES
- (1, 'Como funcionam os lembretes?', 'Você define os horários ao cadastrar o medicamento e o sistema avisa na hora certa.', 1, 1),
- (1, 'Posso compartilhar com um familiar ou cuidador?', 'Sim. Você escolhe quem pode acompanhar seus medicamentos e registros.', 1, 2),
- (1, 'O Dose Certa substitui a orientação médica?', 'Não. Ele organiza sua rotina, mas dosagens e horários devem seguir a prescrição médica.', 1, 3),
- (1, 'Quanto custa usar?', '[Informar plano ou valor]', 0, 4),
- (1, 'Posso usar no celular?', 'Sim. A interface se adapta a telas de diferentes tamanhos.', 1, 5);
+INSERT INTO categoria_faq (nome, ativo) VALUES
+ ('Medicamentos e lembretes', 1),
+ ('Conta e compartilhamento', 1),
+ ('Segurança e orientação médica', 1),
+ ('Acesso e planos', 1);
+
+INSERT INTO faq (id_admin, id_categoria_faq, pergunta, resposta, publicada, ordem) VALUES
+ (1, 1, 'Como funcionam os lembretes?', 'Você define os horários ao cadastrar o medicamento e o sistema avisa na hora certa.', 1, 1),
+ (1, 2, 'Posso compartilhar com um familiar ou cuidador?', 'Sim. Você escolhe quem pode acompanhar seus medicamentos e registros.', 1, 2),
+ (1, 3, 'O Dose Certa substitui a orientação médica?', 'Não. Ele organiza sua rotina, mas dosagens e horários devem seguir a prescrição médica.', 1, 3),
+ (1, 4, 'Quanto custa usar?', '[Informar plano ou valor]', 0, 4),
+ (1, 4, 'Posso usar no celular?', 'Sim. A interface se adapta a telas de diferentes tamanhos.', 1, 5);
 
 INSERT INTO mensagem_contato (nome, email, assunto, mensagem, lida, enviada_em) VALUES
  ('Carlos', 'carlos@email.com', 'Dúvida sobre lembretes', 'Como altero o horário de um lembrete?', 0, '2026-11-12 14:00:00'),

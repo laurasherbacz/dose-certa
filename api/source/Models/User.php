@@ -15,7 +15,7 @@ class User extends Model
     private ?string $email;
     private ?string $password;
     private ?string $photo;
-    private ?int $active;
+    private ?int $active = null;
 
     private ?string $token = null;
 
@@ -28,9 +28,9 @@ class User extends Model
         $this->password = $password;
         $this->photo = $photo;
 
-        $this->table = 'users'; // nome da tabela do banco
-        $this->primaryKey = 'id'; // nome da chave primária da tabela
-        $this->fillable = ['typeId', 'name', 'email', 'password', 'photo', 'active']; // camelCase
+        $this->table = 'usuario';
+        $this->primaryKey = 'id_usuario';
+        $this->fillable = [];
     }
 
     public function getId(): ?int
@@ -108,12 +108,23 @@ class User extends Model
         string $name,
         string $email,
         ?string $currentPassword = null,
-        ?string $newPassword = null
+        ?string $newPassword = null,
+        int $typeId = 2
     ): bool {
+        $profile = $this->profileForType($typeId);
+        if ($profile === null) {
+            $this->errorMessage = "Tipo de usuário inválido.";
+            return false;
+        }
+
         try {
-            $query = "SELECT password, photo FROM {$this->table} WHERE id = :id AND type_id = 2 AND active = 1 LIMIT 1";
+            $query = "SELECT senha_hash, foto_perfil
+                      FROM usuario
+                      WHERE id_usuario = :id AND perfil = :perfil AND ativo = 1
+                      LIMIT 1";
             $stmt = Connect::getInstance()->prepare($query);
             $stmt->bindValue(":id", $id, PDO::PARAM_INT);
+            $stmt->bindValue(":perfil", $profile, PDO::PARAM_STR);
             $stmt->execute();
             $currentUser = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -122,7 +133,7 @@ class User extends Model
                 return false;
             }
 
-            $query = "SELECT id FROM {$this->table} WHERE email = :email AND id <> :id LIMIT 1";
+            $query = "SELECT id_usuario FROM usuario WHERE email = :email AND id_usuario <> :id LIMIT 1";
             $stmt = Connect::getInstance()->prepare($query);
             $stmt->bindValue(":email", $email);
             $stmt->bindValue(":id", $id, PDO::PARAM_INT);
@@ -138,7 +149,7 @@ class User extends Model
                     return false;
                 }
 
-                if (!password_verify($currentPassword, $currentUser["password"])) {
+                if (!password_verify($currentPassword, $currentUser["senha_hash"])) {
                     $this->errorMessage = "A senha atual está incorreta.";
                     return false;
                 }
@@ -149,27 +160,24 @@ class User extends Model
                 ":email" => $email,
                 ":id" => $id,
             ];
-            $setParts = ["name = :name", "email = :email"];
+            $setParts = ["nome = :name", "email = :email"];
             if ($newPassword !== null) {
-                $setParts[] = "password = :password";
+                $setParts[] = "senha_hash = :password";
                 $params[":password"] = password_hash($newPassword, PASSWORD_DEFAULT);
             }
 
-            $query = "UPDATE {$this->table} SET " . implode(", ", $setParts) . " WHERE id = :id AND type_id = 2 AND active = 1";
+            $query = "UPDATE usuario SET " . implode(", ", $setParts)
+                . " WHERE id_usuario = :id AND perfil = :profile AND ativo = 1";
+            $params[":profile"] = $profile;
             $stmt = Connect::getInstance()->prepare($query);
             $stmt->execute($params);
 
             $this->id = $id;
-            $this->typeId = 2;
+            $this->typeId = $typeId;
             $this->name = $name;
             $this->email = $email;
-            $this->photo = $currentUser["photo"];
-            $this->token = (new JWTToken())->encode([
-                "id" => $id,
-                "name" => $name,
-                "email" => $email,
-                "type_id" => 2,
-            ]);
+            $this->photo = $currentUser["foto_perfil"];
+            $this->token = $this->createToken($id, $name, $email, $typeId, $profile);
 
             return true;
         } catch (\PDOException $exception) {
@@ -183,13 +191,15 @@ class User extends Model
     public function updatePhoto(int $id, string $photo): bool
     {
         try {
-            $query = "UPDATE {$this->table} SET photo = :photo WHERE id = :id AND type_id = 2 AND active = 1";
+            $query = "UPDATE usuario
+                      SET foto_perfil = :photo
+                      WHERE id_usuario = :id AND perfil = 'USUARIO' AND ativo = 1";
             $stmt = Connect::getInstance()->prepare($query);
             $stmt->bindValue(":photo", $photo);
             $stmt->bindValue(":id", $id, PDO::PARAM_INT);
             $stmt->execute();
 
-            if ($stmt->rowCount() !== 1) {
+            if ($stmt->rowCount() < 1) {
                 $this->errorMessage = "Perfil não encontrado ou foto não alterada.";
                 return false;
             }
@@ -210,67 +220,218 @@ class User extends Model
 
     public function insert (): bool
     {
-        $query = "SELECT * FROM {$this->table} WHERE email = :email";
-        $stmt = Connect::getInstance()->prepare($query);
-        $stmt->bindParam(":email", $this->email);
-        $stmt->execute();
-        if($stmt->rowCount() > 0){
-            $this->errorMessage = "Email já cadastrado";
+        $profile = $this->profileForType($this->typeId ?? 2);
+        if ($profile === null || $this->name === null || $this->email === null || $this->password === null) {
+            $this->errorMessage = "Dados do usuário inválidos.";
             return false;
         }
-        $this->password = password_hash($this->password, PASSWORD_DEFAULT);
 
-        if(!parent::insert()){
-            $this->errorMessage = "Algo deu errado";
+        try {
+            $query = "INSERT INTO usuario (nome, email, senha_hash, perfil)
+                      VALUES (:nome, :email, :senha_hash, :perfil)";
+            $stmt = Connect::getInstance()->prepare($query);
+            $stmt->bindValue(":nome", $this->name, PDO::PARAM_STR);
+            $stmt->bindValue(":email", $this->email, PDO::PARAM_STR);
+            $stmt->bindValue(":senha_hash", password_hash($this->password, PASSWORD_DEFAULT), PDO::PARAM_STR);
+            $stmt->bindValue(":perfil", $profile, PDO::PARAM_STR);
+            $stmt->execute();
+
+            $this->id = (int) Connect::getInstance()->lastInsertId();
+            $this->typeId = $this->typeId ?? 2;
+            $this->active = 1;
+            return $this->id > 0;
+        } catch (\PDOException $exception) {
+            $this->errorMessage = (string) $exception->getCode() === "23000"
+                ? "Este e-mail já está cadastrado."
+                : "Não foi possível cadastrar o usuário.";
             return false;
         }
-        return true;
+    }
+
+    public function insertAdmin(bool $initialSetup): bool
+    {
+        $connection = Connect::getInstance();
+        try {
+            $connection->beginTransaction();
+
+            $setup = $connection->prepare(
+                "SELECT setup_completed FROM admin_setup_state WHERE id = 1 FOR UPDATE"
+            );
+            $setup->execute();
+            $setupCompleted = $setup->fetchColumn();
+
+            if ($setupCompleted === false) {
+                $this->errorMessage = "Estado de configuração inicial do administrador não encontrado.";
+                $connection->rollBack();
+                return false;
+            }
+            if ($initialSetup && (int) $setupCompleted === 1) {
+                $this->errorMessage = "A configuração inicial do administrador já foi concluída.";
+                $connection->rollBack();
+                return false;
+            }
+            if ($this->typeId !== 1 || !$this->insert()) {
+                $connection->rollBack();
+                return false;
+            }
+
+            $connection->exec(
+                "UPDATE admin_setup_state SET setup_completed = 1 WHERE id = 1"
+            );
+            $connection->commit();
+            return true;
+        } catch (\PDOException $exception) {
+            if ($connection->inTransaction()) {
+                $connection->rollBack();
+            }
+            $this->errorMessage = "Não foi possível cadastrar o administrador.";
+            return false;
+        }
     }
 
     public function login (string $email, string $password, int $typeId = 2): bool
     {
-        $query = "SELECT * FROM {$this->table} WHERE email = :email AND type_id = :typeId AND active = 1";
-        $stmt = Connect::getInstance()->prepare($query);
-        $stmt->bindParam(":email", $email);
-        $stmt->bindParam(":typeId", $typeId);
-        $stmt->execute();
-        if($stmt->rowCount() == 0){
-            $this->errorMessage = "Email não cadastrado";
+        $profile = $this->profileForType($typeId);
+        if ($profile === null) {
+            $this->errorMessage = "Tipo de usuário inválido.";
             return false;
         }
-        $user = $stmt->fetch();
-        if(!password_verify($password, $user->password)){
-            $this->errorMessage = "Senha incorreta";
+
+        try {
+            $query = "SELECT id_usuario, nome, email, senha_hash, foto_perfil, ativo
+                      FROM usuario
+                      WHERE email = :email AND perfil = :perfil AND ativo = 1
+                      LIMIT 1";
+            $stmt = Connect::getInstance()->prepare($query);
+            $stmt->bindValue(":email", $email, PDO::PARAM_STR);
+            $stmt->bindValue(":perfil", $profile, PDO::PARAM_STR);
+            $stmt->execute();
+            $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if (!$user || !password_verify($password, $user["senha_hash"])) {
+                $this->errorMessage = "E-mail ou senha inválidos.";
+                return false;
+            }
+
+            $this->id = (int) $user["id_usuario"];
+            $this->typeId = $typeId;
+            $this->name = $user["nome"];
+            $this->email = $user["email"];
+            $this->photo = $user["foto_perfil"];
+            $this->active = (int) $user["ativo"];
+            $this->token = $this->createToken(
+                $this->id,
+                $this->name,
+                $this->email,
+                $typeId,
+                $profile
+            );
+            return true;
+        } catch (\PDOException $exception) {
+            $this->errorMessage = "Não foi possível autenticar o usuário.";
             return false;
         }
-        $this->id = $user->id;
-        $this->typeId = $user->type_id;
-        $this->name = $user->name;
-        $this->email = $user->email;
-        $this->photo = $user->photo;
-        $this->active = (int)$user->active;
-        $jwt = new JWTToken();
-        // definir quais informações irão par o payload do token
-        $this->token = $jwt->encode([
-            "id" => $user->id,
-            "name" => $user->name,
-            "email" => $user->email,
-            "type_id" => $user->type_id
-        ]);
-        return true;
     }
 
     public function permissionVerify (string $email, $typeId): bool
     {
-        $query = "SELECT * FROM {$this->table} WHERE email = :email AND type_id = :typeId AND active = 1";
-        $stmt = Connect::getInstance()->prepare($query);
-        $stmt->bindParam(":email", $email);
-        $stmt->bindParam(":typeId", $typeId);
-        $stmt->execute();
-        if($stmt->rowCount() == 0) {
+        $profile = $this->profileForType((int) $typeId);
+        if ($profile === null) {
             return false;
         }
-        return true;
+
+        try {
+            $query = "SELECT 1 FROM usuario
+                      WHERE email = :email AND perfil = :perfil AND ativo = 1
+                      LIMIT 1";
+            $stmt = Connect::getInstance()->prepare($query);
+            $stmt->bindValue(":email", $email, PDO::PARAM_STR);
+            $stmt->bindValue(":perfil", $profile, PDO::PARAM_STR);
+            $stmt->execute();
+            return (bool) $stmt->fetchColumn();
+        } catch (\PDOException $exception) {
+            $this->errorMessage = "Não foi possível verificar as permissões do usuário.";
+            return false;
+        }
+    }
+
+    public function countUsersByProfile(): ?array
+    {
+        try {
+            $stmt = Connect::getInstance()->query(
+                "SELECT perfil, COUNT(*) AS total
+                 FROM usuario
+                 WHERE ativo = 1
+                 GROUP BY perfil"
+            );
+            $counts = [
+                "usuarios_comuns" => 0,
+                "administradores" => 0,
+            ];
+            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                if ($row["perfil"] === "USUARIO") {
+                    $counts["usuarios_comuns"] = (int) $row["total"];
+                } elseif ($row["perfil"] === "ADMIN") {
+                    $counts["administradores"] = (int) $row["total"];
+                }
+            }
+            return $counts;
+        } catch (\PDOException $exception) {
+            $this->errorMessage = "Não foi possível contar os usuários por perfil.";
+            return null;
+        }
+    }
+
+    public function selectById(int $id): bool
+    {
+        try {
+            $stmt = Connect::getInstance()->prepare(
+                "SELECT id_usuario, nome, email, senha_hash, foto_perfil, perfil, ativo
+                 FROM usuario
+                 WHERE id_usuario = :id
+                 LIMIT 1"
+            );
+            $stmt->bindValue(":id", $id, PDO::PARAM_INT);
+            $stmt->execute();
+            $user = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$user) {
+                $this->errorMessage = "Perfil não encontrado.";
+                return false;
+            }
+
+            $this->id = (int) $user["id_usuario"];
+            $this->typeId = $user["perfil"] === "ADMIN" ? 1 : 2;
+            $this->name = $user["nome"];
+            $this->email = $user["email"];
+            $this->password = $user["senha_hash"];
+            $this->photo = $user["foto_perfil"];
+            $this->active = (int) $user["ativo"];
+            return true;
+        } catch (\PDOException $exception) {
+            $this->errorMessage = "Não foi possível consultar o perfil.";
+            return false;
+        }
+    }
+
+    private function profileForType(int $typeId): ?string
+    {
+        return match ($typeId) {
+            1 => "ADMIN",
+            2 => "USUARIO",
+            default => null,
+        };
+    }
+
+    private function createToken(int $id, string $name, string $email, int $typeId, string $profile): string
+    {
+        return (new JWTToken())->encode([
+            "id" => $id,
+            "id_usuario" => $id,
+            "name" => $name,
+            "email" => $email,
+            "type_id" => $typeId,
+            "perfil" => $profile,
+        ]);
     }
 
 }
