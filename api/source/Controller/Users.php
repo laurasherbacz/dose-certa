@@ -150,6 +150,7 @@ class Users extends Api
         $response = [
             "id" => $user->getId(),
             "name" => $user->getName(),
+            "email" => $user->getEmail(),
             "photo" => $this->photoUrl($user->getPhoto()),
             "type_id" => $user->getTypeId(),
             "token" => $user->getToken(),
@@ -235,6 +236,7 @@ class Users extends Api
         $response = [
             "id" => $user->getId(),
             "name" => $user->getName(),
+            "email" => $user->getEmail(),
             "photo" => $this->photoUrl($user->getPhoto()),
             "type_id" => $user->getTypeId(),
             "token" => $user->getToken(),
@@ -333,6 +335,7 @@ class Users extends Api
             "name" => $user->getName(),
             "email" => $user->getEmail(),
             "photo" => $this->photoUrl($user->getPhoto()),
+            "type_id" => $user->getTypeId(),
             "token" => $user->getToken(),
         ]);
     }

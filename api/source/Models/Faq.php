@@ -102,23 +102,25 @@ class Faq
         $this->ordem = $ordem;
     }
 
-    public function listAll(): array
+    public function listAll(bool $includeUnpublished = false): array
     {
+        $publishedCondition = $includeUnpublished ? "" : "WHERE faq.publicada = 1";
         $query = "SELECT faq.*, categoria_faq.nome AS categoria_nome
                   FROM faq
                   LEFT JOIN categoria_faq ON faq.id_categoria_faq = categoria_faq.id_categoria_faq
-                  WHERE faq.publicada = 1
+                  {$publishedCondition}
                   ORDER BY faq.ordem, faq.id_faq";
         $stmt = Connect::getInstance()->query($query);
         return $stmt->fetchAll();
     }
 
-    public function listById(int $id): object|bool
+    public function listById(int $id, bool $includeUnpublished = false): object|bool
     {
+        $publishedCondition = $includeUnpublished ? "" : " AND faq.publicada = 1";
         $query = "SELECT faq.*, categoria_faq.nome AS categoria_nome
                   FROM faq
                   LEFT JOIN categoria_faq ON faq.id_categoria_faq = categoria_faq.id_categoria_faq
-                  WHERE faq.id_faq = :id AND faq.publicada = 1";
+                  WHERE faq.id_faq = :id{$publishedCondition}";
         $stmt = Connect::getInstance()->prepare($query);
         $stmt->bindValue(':id', $id, \PDO::PARAM_INT);
         $stmt->execute();

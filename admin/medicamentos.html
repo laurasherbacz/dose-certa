@@ -7,9 +7,58 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="../css/style.css">
 </head>
-<body>
-<div class="shell"><aside class="side"><div class="px-3 pb-3"><div class="fs-4 fw-bold text-white">Dose Certa</div><div class="small text-white-50">Administração</div></div><nav class="nav flex-column"><a class="nav-link" href="painel.html">Dashboard</a><a class="nav-link active" href="medicamentos.html">Catálogo de medicamentos</a><a class="nav-link" href="faqs.html">FAQs</a><a class="nav-link" href="perfil.html">Perfil do administrador</a></nav><a class="nav-link mt-auto" href="../index.html">Sair</a></aside><main class="content"><div class="d-flex justify-content-between align-items-center mb-4"><h1 class="h3 mb-0">Catálogo de medicamentos</h1><div class="d-flex align-items-center gap-2"><span class="d-none d-sm-inline">Administrador</span><div class="avatar avatar-sm">A</div></div></div><div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><p class="text-muted mb-0">Serviço do sistema: medicamentos disponíveis para seleção no cadastro dos usuários.</p><button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#m-form">+ Novo item</button></div><div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Nome</th><th>Dosagem padrão</th><th>Categoria</th><th>Status</th><th>Ações</th></tr></thead><tbody><tr><td>Losartana</td><td>50 mg</td><td>Anti-hipertensivo</td><td><span class="badge text-bg-success">Ativo</span></td><td><button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#m-form">Editar</button> <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#m-del">Excluir</button></td></tr><tr><td>Metformina</td><td>850 mg</td><td>Antidiabético</td><td><span class="badge text-bg-success">Ativo</span></td><td><button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#m-form">Editar</button> <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#m-del">Excluir</button></td></tr><tr><td>Omeprazol</td><td>20 mg</td><td>Protetor gástrico</td><td><span class="badge text-bg-secondary">Inativo</span></td><td><button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#m-form">Editar</button> <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#m-del">Excluir</button></td></tr></tbody></table></div></div><div class="modal fade" id="m-form" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Novo item</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="mb-3"><label class="form-label fw-semibold">Nome</label><input type="text" class="form-control" value="" required></div><div class="mb-3"><label class="form-label fw-semibold">Dosagem padrão</label><input type="text" class="form-control" value="" required></div><div class="mb-3"><label class="form-label fw-semibold">Categoria</label><input type="text" class="form-control" value="" required></div></div><div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary" data-bs-dismiss="modal">Salvar</button></div></div></div></div><div class="modal fade" id="m-del" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Confirmar exclusão</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><p class="mb-0">Deseja realmente excluir este registro? Esta ação não pode ser desfeita.</p></div><div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-danger" data-bs-dismiss="modal">Excluir</button></div></div></div></div></main></div>
+<body data-api-integrated>
+<div class="shell">
+  <aside class="side">
+    <div class="px-3 pb-3"><div class="fs-4 fw-bold text-white">Dose Certa</div><div class="small text-white-50">Administração</div></div>
+    <nav class="nav flex-column">
+      <a class="nav-link" href="painel.html">Dashboard</a>
+      <a class="nav-link active" href="medicamentos.html">Catálogo de medicamentos</a>
+      <a class="nav-link" href="faqs.html">FAQs</a>
+      <a class="nav-link" href="perfil.html">Perfil do administrador</a>
+    </nav>
+    <a class="nav-link mt-auto" href="login.html">Sair</a>
+  </aside>
+  <main class="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h1 class="h3 mb-0">Catálogo de medicamentos</h1>
+      <div class="d-flex align-items-center gap-2"><span class="d-none d-sm-inline" data-user-name>Administrador</span><div class="avatar avatar-sm">A</div></div>
+    </div>
+    <div id="catalog-feedback" class="alert" role="alert" hidden></div>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+      <p class="text-muted mb-0">Medicamentos disponíveis para seleção no cadastro dos usuários.</p>
+      <button id="new-catalog-item" class="btn btn-primary" type="button">+ Novo item</button>
+    </div>
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>Nome</th><th>Dosagem padrão</th><th>Categoria</th><th>Status</th><th>Ações</th></tr></thead>
+          <tbody id="catalog-items"><tr><td colspan="5" class="text-center text-muted py-4">Carregando catálogo...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="modal fade" id="catalog-modal" tabindex="-1" aria-labelledby="catalog-modal-title" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="catalog-form" class="needs-validation" novalidate>
+        <div class="modal-header"><h2 id="catalog-modal-title" class="modal-title fs-5">Novo medicamento</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+        <div class="modal-body">
+          <div id="catalog-form-feedback" class="alert" role="alert" hidden></div>
+          <input type="hidden" name="catalogo_id">
+          <div class="mb-3"><label class="form-label fw-semibold" for="catalog-name">Nome</label><input id="catalog-name" name="nome" class="form-control" maxlength="120" required><div class="invalid-feedback">Informe o nome do medicamento.</div></div>
+          <div class="mb-3"><label class="form-label fw-semibold" for="catalog-dosage">Dosagem padrão</label><input id="catalog-dosage" name="dosagem_padrao" class="form-control" maxlength="40" required><div class="invalid-feedback">Informe a dosagem padrão.</div></div>
+          <div class="mb-3"><label class="form-label fw-semibold" for="catalog-category">Categoria</label><select id="catalog-category" name="id_categoria" class="form-select" required><option value="">Carregando categorias...</option></select><div class="invalid-feedback">Selecione uma categoria existente.</div></div>
+          <div class="mb-3"><label class="form-label fw-semibold" for="catalog-active">Status</label><select id="catalog-active" name="ativo" class="form-select"><option value="1">Ativo</option><option value="0">Inativo</option></select></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary" type="submit">Salvar</button></div>
+      </form>
+    </div>
+  </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="../js/main.js"></script>
+<script src="../js/admin-catalogo.js"></script>
 </body>
 </html>

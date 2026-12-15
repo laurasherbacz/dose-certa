@@ -1,15 +1,88 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Medicamentos | Dose Certa</title>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Medicamentos | Dose Certa</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
 </head>
-<body>
-<div class="shell"><aside class="side"><div class="px-3 pb-3"><div class="fs-4 fw-bold text-white">Dose Certa</div><div class="small text-white-50">Área do usuário</div></div><nav class="nav flex-column"><a class="nav-link" href="painel.html">Painel</a><a class="nav-link active" href="medicamentos.html">Medicamentos</a><a class="nav-link" href="receitas.html">Receitas</a><a class="nav-link" href="gastos.html">Gastos</a><a class="nav-link" href="perfil.html">Meu perfil</a></nav><a class="nav-link mt-auto" href="../index.html">Sair</a></aside><main class="content"><div class="d-flex justify-content-between align-items-center mb-4"><h1 class="h3 mb-0">Medicamentos</h1><div class="d-flex align-items-center gap-2"><span class="d-none d-sm-inline">Maria Helena</span><div class="avatar avatar-sm">M</div></div></div><div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><p class="text-muted mb-0">Seus medicamentos cadastrados.</p><button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#m-form">+ Novo medicamento</button></div><div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Medicamento</th><th>Dosagem</th><th>Horários</th><th>Estoque</th><th>Receita</th><th>Ações</th></tr></thead><tbody><tr><td>Losartana</td><td>50 mg</td><td>08:00, 20:00</td><td>18 comprimidos</td><td><span class="badge text-bg-success">Ok</span></td><td><button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#m-form">Editar</button> <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#m-del">Excluir</button></td></tr><tr><td>Metformina</td><td>850 mg</td><td>14:00</td><td>5 comprimidos</td><td><span class="badge text-bg-danger">Estoque baixo</span></td><td><button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#m-form">Editar</button> <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#m-del">Excluir</button></td></tr><tr><td>Omeprazol</td><td>20 mg</td><td>07:00</td><td>24 cápsulas</td><td><span class="badge text-bg-warning">Renovar</span></td><td><button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#m-form">Editar</button> <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#m-del">Excluir</button></td></tr></tbody></table></div></div><div class="modal fade" id="m-form" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Novo medicamento</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="mb-3"><label class="form-label fw-semibold">Nome</label><input type="text" class="form-control" value="" required></div><div class="mb-3"><label class="form-label fw-semibold">Dosagem</label><input type="text" class="form-control" value="" required></div><div class="mb-3"><label class="form-label fw-semibold">Horários</label><input type="text" class="form-control" value="" required></div><div class="mb-3"><label class="form-label fw-semibold">Duração do tratamento</label><input type="text" class="form-control" value="" required></div><div class="mb-3"><label class="form-label fw-semibold">Quantidade em estoque</label><input type="number" class="form-control" value="" required></div><div class="mb-3"><label class="form-label fw-semibold">Valor pago</label><input type="number" class="form-control" value="" required></div><div class="form-check"><input class="form-check-input" type="checkbox" id="r" checked><label class="form-check-label" for="r">Precisa de receita</label></div></div><div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary" data-bs-dismiss="modal">Salvar</button></div></div></div></div><div class="modal fade" id="m-del" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Confirmar exclusão</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><p class="mb-0">Deseja realmente excluir este registro? Esta ação não pode ser desfeita.</p></div><div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-danger" data-bs-dismiss="modal">Excluir</button></div></div></div></div></main></div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="../js/main.js"></script>
+<body data-api-integrated>
+  <div class="shell">
+    <aside class="side">
+      <div class="px-3 pb-3"><div class="fs-4 fw-bold text-white">Dose Certa</div><div class="small text-white-50">Área do usuário</div></div>
+      <nav class="nav flex-column"><a class="nav-link" href="painel.html">Painel</a><a class="nav-link active" href="medicamentos.html">Medicamentos</a><a class="nav-link" href="receitas.html">Receitas</a><a class="nav-link" href="gastos.html">Gastos</a><a class="nav-link" href="perfil.html">Meu perfil</a></nav>
+      <a class="nav-link mt-auto" href="../login.html">Sair</a>
+    </aside>
+    <main class="content">
+      <div class="d-flex justify-content-between align-items-center mb-4"><h1 class="h3 mb-0">Medicamentos e horários</h1><span data-user-name></span></div>
+      <div id="page-feedback" class="alert" role="alert" hidden></div>
+      <section class="card p-3 p-md-4 mb-4">
+        <h2 class="h5">Medicamentos</h2>
+        <div id="medicine-feedback" class="alert" role="alert" hidden></div>
+        <div class="table-responsive mb-4"><table class="table table-hover align-middle"><thead><tr><th>Nome</th><th>Dosagem</th><th>Unidade</th><th>Estoque atual</th><th>Estoque mínimo</th><th>Início</th><th>Ações</th></tr></thead><tbody id="medicine-list"><tr><td colspan="7" class="text-center text-muted py-4" data-loading>Carregando medicamentos...</td></tr></tbody></table></div>
+        <form id="medicine-form" class="row g-3">
+          <div class="col-12"><h3 class="h6 mb-0">Cadastrar medicamento</h3></div>
+          <div class="col-md-6"><label class="form-label" for="med-name">Nome</label><input id="med-name" name="nome" class="form-control" maxlength="120" required></div>
+          <div class="col-md-3"><label class="form-label" for="med-dose">Dosagem</label><input id="med-dose" name="dosagem" class="form-control" maxlength="40" required></div>
+          <div class="col-md-3"><label class="form-label" for="med-unit">Unidade</label><input id="med-unit" name="unidade" class="form-control" maxlength="20" value="comprimido" required></div>
+          <div class="col-md-3"><label class="form-label" for="med-quantity">Quantidade por dose</label><input id="med-quantity" name="quantidade_por_dose" type="number" class="form-control" min="1" value="1" required></div>
+          <div class="col-md-3"><label class="form-label" for="med-start">Data de início</label><input id="med-start" name="data_inicio" type="date" class="form-control" required></div>
+          <div class="col-md-3"><label class="form-label" for="med-duration">Duração (dias, opcional)</label><input id="med-duration" name="duracao_dias" type="number" class="form-control" min="1"></div>
+          <div class="col-md-3"><label class="form-label" for="med-stock">Estoque atual</label><input id="med-stock" name="estoque_atual" type="number" class="form-control" min="0" value="0" required></div>
+          <div class="col-md-3"><label class="form-label" for="med-min-stock">Estoque mínimo</label><input id="med-min-stock" name="estoque_minimo" type="number" class="form-control" min="0" value="5" required></div>
+          <div class="col-md-3"><label class="form-label" for="med-price">Valor pago</label><input id="med-price" name="valor_pago" type="number" class="form-control" min="0" step="0.01" value="0" required></div>
+          <div class="col-md-3"><label class="form-label" for="med-prescription">Exige receita?</label><select id="med-prescription" name="exige_receita" class="form-select"><option value="1">Sim</option><option value="0">Não</option></select></div>
+          <div class="col-12"><button class="btn btn-primary" type="submit">Cadastrar medicamento</button> <button class="btn btn-outline-secondary" type="reset">Limpar</button></div>
+        </form>
+      </section>
+      <div class="modal fade" id="medicine-edit-modal" tabindex="-1" aria-labelledby="medicine-edit-title" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+          <form id="medicine-edit-form" class="modal-content">
+            <div class="modal-header">
+              <h2 class="modal-title fs-5" id="medicine-edit-title">Editar medicamento</h2>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+              <input type="hidden" name="id_medicamento">
+              <div id="edit-medicine-feedback" class="alert" role="alert" hidden></div>
+              <div class="row g-3">
+                <div class="col-md-6"><label class="form-label" for="edit-med-name">Nome</label><input id="edit-med-name" name="nome" class="form-control" maxlength="120" required></div>
+                <div class="col-md-3"><label class="form-label" for="edit-med-dose">Dosagem</label><input id="edit-med-dose" name="dosagem" class="form-control" maxlength="40" required></div>
+                <div class="col-md-3"><label class="form-label" for="edit-med-unit">Unidade</label><input id="edit-med-unit" name="unidade" class="form-control" maxlength="20" required></div>
+                <div class="col-md-3"><label class="form-label" for="edit-med-quantity">Quantidade por dose</label><input id="edit-med-quantity" name="quantidade_por_dose" type="number" class="form-control" min="1" required></div>
+                <div class="col-md-3"><label class="form-label" for="edit-med-start">Data de início</label><input id="edit-med-start" name="data_inicio" type="date" class="form-control" required></div>
+                <div class="col-md-3"><label class="form-label" for="edit-med-duration">Duração (dias, opcional)</label><input id="edit-med-duration" name="duracao_dias" type="number" class="form-control" min="1"></div>
+                <div class="col-md-3"><label class="form-label" for="edit-med-stock">Estoque atual</label><input id="edit-med-stock" name="estoque_atual" type="number" class="form-control" min="0" required></div>
+                <div class="col-md-3"><label class="form-label" for="edit-med-min-stock">Estoque mínimo</label><input id="edit-med-min-stock" name="estoque_minimo" type="number" class="form-control" min="0" required></div>
+                <div class="col-md-3"><label class="form-label" for="edit-med-price">Valor pago</label><input id="edit-med-price" name="valor_pago" type="number" class="form-control" min="0" step="0.01" required></div>
+                <div class="col-md-3"><label class="form-label" for="edit-med-prescription">Exige receita?</label><select id="edit-med-prescription" name="exige_receita" class="form-select"><option value="1">Sim</option><option value="0">Não</option></select></div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button class="btn btn-primary" type="submit">Salvar alterações</button>
+            </div>
+          </form>
+        </div>
+      </div>
+      <section class="card p-3 p-md-4">
+        <h2 class="h5">Horários e lembretes</h2>
+        <div id="schedule-feedback" class="alert" role="alert" hidden></div>
+        <div class="table-responsive mb-4"><table class="table table-hover align-middle"><thead><tr><th>Medicamento</th><th>Horário</th><th>Lembrete</th><th>Ações</th></tr></thead><tbody id="schedule-list"><tr><td colspan="4" class="text-center text-muted py-4" data-loading>Carregando horários...</td></tr></tbody></table></div>
+        <form id="schedule-form" class="row g-3">
+          <input type="hidden" name="id_horario">
+          <div class="col-12"><h3 class="h6 mb-0">Cadastrar ou editar horário</h3></div>
+          <div class="col-md-5"><label class="form-label" for="schedule-medication">Medicamento</label><select id="schedule-medication" name="id_medicamento" class="form-select" required><option value="">Carregando...</option></select></div>
+          <div class="col-md-3"><label class="form-label" for="schedule-time">Horário</label><input id="schedule-time" name="hora" type="time" class="form-control" required></div>
+          <div class="col-md-4 d-flex align-items-end"><div class="form-check mb-2"><input id="schedule-reminder" name="lembrete_ativo" type="checkbox" class="form-check-input" checked><label class="form-check-label" for="schedule-reminder">Lembrete ativo</label></div></div>
+          <div class="col-12"><button class="btn btn-primary" type="submit">Salvar horário</button> <button class="btn btn-outline-secondary" type="reset">Limpar</button></div>
+        </form>
+      </section>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/medicamentos.js"></script>
 </body>
 </html>

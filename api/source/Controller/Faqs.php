@@ -16,7 +16,7 @@ class Faqs extends Api
             "success",
             "Lista de FAQs",
             "success"
-        )->back($faq->listAll());
+        )->back($faq->listAll($this->isAdmin()));
     }
 
     public function faqsListById(array $data): void
@@ -32,7 +32,7 @@ class Faqs extends Api
             return;
         }
 
-        $faq = (new Faq())->listById($faqId);
+        $faq = (new Faq())->listById($faqId, $this->isAdmin());
         if ($faq === false) {
             $this->call(
                 404,

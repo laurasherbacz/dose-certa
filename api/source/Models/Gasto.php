@@ -6,7 +6,7 @@ use PDO;
 use PDOException;
 use Source\Core\Connect;
 
-class Gasto extends Api
+class Gasto
 {
     private ?int $id_gasto;
     private ?int $id_usuario;

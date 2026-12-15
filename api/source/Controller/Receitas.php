@@ -185,10 +185,14 @@ class Receitas
             'observacao' => is_string($observacao) && trim($observacao) !== '' ? trim($observacao) : null
         ];
         if (array_key_exists('id_medicamentos', $data)) {
-            if (!is_array($data['id_medicamentos'])) {
+            $medicationIds = $data['id_medicamentos'];
+            if ($medicationIds === '') {
+                $medicationIds = [];
+            }
+            if (!is_array($medicationIds)) {
                 return null;
             }
-            $ids = array_map(fn($id) => $this->positiveInteger($id), $data['id_medicamentos']);
+            $ids = array_map(fn($id) => $this->positiveInteger($id), $medicationIds);
             if (in_array(null, $ids, true) || count(array_unique($ids)) !== count($ids)) {
                 return null;
             }
