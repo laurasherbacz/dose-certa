@@ -28,7 +28,11 @@ CREATE TABLE usuario (
 CREATE TABLE admin_setup_state (
   id               TINYINT UNSIGNED NOT NULL,
   setup_completed  TINYINT(1) NOT NULL DEFAULT 0,
-  PRIMARY KEY (id)
+  owner_user_id    INT UNSIGNED NULL,
+  PRIMARY KEY (id),
+  CONSTRAINT fk_admin_setup_owner
+    FOREIGN KEY (owner_user_id) REFERENCES usuario (id_usuario)
+    ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -350,13 +354,17 @@ SELECT id_usuario, DATE_FORMAT(data_compra, '%Y-%m') AS mes,
 -- Obs.: senha_hash abaixo é fictício; a aplicação deve gravar hash real
 --       (ex.: bcrypt) gerado no back-end.
 -- =====================================================================
-INSERT INTO admin_setup_state (id, setup_completed) VALUES (1, 0);
-
 INSERT INTO usuario (nome, email, senha_hash, endereco, perfil, aceitou_termos, criado_em) VALUES
  ('Administrador', 'admin@dosecerta.com', '$2b$10$EXEMPLO_HASH_ADMIN_000000000000000000000000000000', NULL, 'ADMIN', 1, '2026-11-01 09:00:00'),
  ('Maria Helena',  'maria@email.com', '$2b$10$EXEMPLO_HASH_MARIA_000000000000000000000000000000', 'Rua Exemplo, 123 - Porto Alegre/RS', 'USUARIO', 1, '2026-11-12 10:00:00'),
  ('João Pereira',  'joao@email.com',  '$2b$10$EXEMPLO_HASH_JOAO_0000000000000000000000000000000', NULL, 'USUARIO', 1, '2026-11-11 10:00:00'),
  ('Ana Lima',      'ana@email.com',   '$2b$10$EXEMPLO_HASH_ANA_00000000000000000000000000000000', NULL, 'USUARIO', 1, '2026-11-09 10:00:00');
+
+INSERT INTO admin_setup_state (id, setup_completed, owner_user_id)
+SELECT 1, 0, id_usuario
+  FROM usuario
+ WHERE email = 'admin@dosecerta.com' AND perfil = 'ADMIN'
+ LIMIT 1;
 
 INSERT INTO categoria_medicamento (nome) VALUES
  ('Anti-hipertensivo'), ('Antidiabético'), ('Protetor gástrico');

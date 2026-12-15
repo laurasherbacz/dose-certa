@@ -248,25 +248,32 @@ class User extends Model
         }
     }
 
-    public function insertAdmin(bool $initialSetup): bool
+    public function insertAdmin(int $requesterId): bool
     {
         $connection = Connect::getInstance();
         try {
             $connection->beginTransaction();
 
             $setup = $connection->prepare(
-                "SELECT setup_completed FROM admin_setup_state WHERE id = 1 FOR UPDATE"
+                "SELECT setup_state.owner_user_id
+                 FROM admin_setup_state setup_state
+                 INNER JOIN usuario owner
+                    ON owner.id_usuario = setup_state.owner_user_id
+                   AND owner.perfil = 'ADMIN'
+                   AND owner.ativo = 1
+                 WHERE setup_state.id = 1
+                 FOR UPDATE"
             );
             $setup->execute();
-            $setupCompleted = $setup->fetchColumn();
+            $ownerId = $setup->fetchColumn();
 
-            if ($setupCompleted === false) {
-                $this->errorMessage = "Estado de configuração inicial do administrador não encontrado.";
+            if ($ownerId === false) {
+                $this->errorMessage = "Proprietário não configurado no banco de dados.";
                 $connection->rollBack();
                 return false;
             }
-            if ($initialSetup && (int) $setupCompleted === 1) {
-                $this->errorMessage = "A configuração inicial do administrador já foi concluída.";
+            if ((int) $ownerId !== $requesterId) {
+                $this->errorMessage = "Somente o proprietário pode cadastrar administradores.";
                 $connection->rollBack();
                 return false;
             }

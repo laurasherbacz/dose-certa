@@ -76,6 +76,11 @@ class Users extends Api
             return;
         }
 
+        if (!$this->authToken(1)) {
+            $this->call(401, "unauthorized", "É necessário autenticar-se como administrador.", "error")->back();
+            return;
+        }
+
         if (!isset($data["password"]) || !is_string($data["password"]) || strlen($data["password"]) < 8) {
             $this->call(400, "bad_request", "A senha deve ter pelo menos 8 caracteres.", "error")->back();
             return;
@@ -85,26 +90,20 @@ class Users extends Api
             return;
         }
 
-        $initialSetup = !$this->authToken(1);
-        if ($initialSetup) {
-            $expectedToken = getenv("DOSE_CERTA_ADMIN_SETUP_TOKEN");
-            $providedToken = $_SERVER["HTTP_X_ADMIN_SETUP_TOKEN"] ?? "";
-            if (!is_string($expectedToken) || $expectedToken === "" || $providedToken === ""
-                || !hash_equals($expectedToken, $providedToken)) {
-                $this->call(401, "unauthorized", "É necessário um token admin ou o segredo de configuração inicial.", "error")->back();
-                return;
-            }
-        }
-
         $user = new User(null, 1, trim($data["name"]), trim($data["email"]), $data["password"]);
-        if (!$user->insertAdmin($initialSetup)) {
+        if (!$user->insertAdmin($this->userAuthId)) {
             $message = $user->getErrorMessage() ?? "Não foi possível cadastrar o administrador.";
             $code = match ($message) {
                 "Este e-mail já está cadastrado." => 409,
-                "A configuração inicial do administrador já foi concluída." => 409,
+                "Somente o proprietário pode cadastrar administradores." => 403,
+                "Proprietário não configurado no banco de dados." => 500,
                 default => 500,
             };
-            $status = $code === 409 ? "conflict" : "internal_server_error";
+            $status = match ($code) {
+                403 => "forbidden",
+                409 => "conflict",
+                default => "internal_server_error",
+            };
             $this->call($code, $status, $message, "error")->back();
             return;
         }

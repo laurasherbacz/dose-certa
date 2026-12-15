@@ -78,6 +78,49 @@ $usuario = new User();
 - `POST /register` cadastra um usuário comum; `POST /login` autentica usuário comum.
 - `POST /login-admin` autentica um administrador.
 - `PUT /update` atualiza o perfil do usuário autenticado; `PUT /update-admin` atualiza o perfil do administrador autenticado.
-- `POST /register-admin` exige Bearer Token de admin para cadastrar novos admins. Na configuração inicial, aceita `X-Admin-Setup-Token` uma única vez.
+- `POST /register-admin` exige Bearer Token do proprietário definido em `admin_setup_state.owner_user_id`.
 
-Configure `DOSE_CERTA_ADMIN_SETUP_TOKEN` no ambiente do Apache antes de usar a configuração inicial. O banco principal precisa conter a linha inicial de `admin_setup_state` definida em `data-base/dose_certa.sql`.
+O banco precisa ter um administrador proprietário ativo definido em `admin_setup_state.owner_user_id`. No script de criação, o administrador de exemplo é associado como proprietário; substitua-o por uma conta com senha válida antes de autenticar. Para bancos existentes, adicione a coluna e associe o proprietário:
+
+```sql
+ALTER TABLE admin_setup_state
+  ADD COLUMN owner_user_id INT UNSIGNED NULL,
+  ADD CONSTRAINT fk_admin_setup_owner
+    FOREIGN KEY (owner_user_id) REFERENCES usuario (id_usuario)
+    ON UPDATE CASCADE ON DELETE RESTRICT;
+
+UPDATE admin_setup_state
+   SET owner_user_id = (
+     SELECT id_usuario FROM usuario
+      WHERE email = 'email-do-proprietario@exemplo.com'
+        AND perfil = 'ADMIN' AND ativo = 1
+      LIMIT 1
+   )
+ WHERE id = 1;
+```
+
+Se ainda não houver uma conta de administrador com senha conhecida, crie uma conta pela rota `POST /register` e, usando um cliente SQL com acesso ao banco, promova essa conta e defina-a como proprietária:
+
+```sql
+START TRANSACTION;
+
+UPDATE usuario
+   SET perfil = 'ADMIN'
+ WHERE email = 'email-do-proprietario@exemplo.com'
+   AND ativo = 1;
+
+UPDATE admin_setup_state
+   SET owner_user_id = (
+     SELECT id_usuario FROM usuario
+      WHERE email = 'email-do-proprietario@exemplo.com'
+        AND perfil = 'ADMIN' AND ativo = 1
+      LIMIT 1
+   )
+ WHERE id = 1;
+
+COMMIT;
+```
+
+Confirme que `owner_user_id` não ficou `NULL`; não execute novamente o `ALTER TABLE` se a coluna já existir.
+
+Para testar, autentique o proprietário em `POST /login-admin` e envie o token retornado como `Authorization: Bearer <token>` ao chamar `POST /register-admin`.
