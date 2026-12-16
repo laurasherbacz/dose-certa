@@ -15,6 +15,7 @@ class User extends Model
     private ?string $email;
     private ?string $password;
     private ?string $photo;
+    private ?string $address;
     private ?int $active = null;
 
     private ?string $token = null;
@@ -27,6 +28,7 @@ class User extends Model
         $this->email = $email;
         $this->password = $password;
         $this->photo = $photo;
+        $this->address = null;
 
         $this->table = 'usuario';
         $this->primaryKey = 'id_usuario';
@@ -93,6 +95,16 @@ class User extends Model
         $this->photo = $photo;
     }
 
+    public function getAddress(): ?string
+    {
+        return $this->address;
+    }
+
+    public function setAddress(?string $address): void
+    {
+        $this->address = $address;
+    }
+
     public function getActive(): ?int
     {
         return $this->active;
@@ -107,6 +119,7 @@ class User extends Model
         int $id,
         string $name,
         string $email,
+        ?string $address = null,
         ?string $currentPassword = null,
         ?string $newPassword = null,
         int $typeId = 2
@@ -161,6 +174,10 @@ class User extends Model
                 ":id" => $id,
             ];
             $setParts = ["nome = :name", "email = :email"];
+            if ($address !== null) {
+                $setParts[] = "endereco = :address";
+                $params[":address"] = trim($address) === "" ? null : trim($address);
+            }
             if ($newPassword !== null) {
                 $setParts[] = "senha_hash = :password";
                 $params[":password"] = password_hash($newPassword, PASSWORD_DEFAULT);
@@ -177,6 +194,7 @@ class User extends Model
             $this->name = $name;
             $this->email = $email;
             $this->photo = $currentUser["foto_perfil"];
+            $this->address = $address;
             $this->token = $this->createToken($id, $name, $email, $typeId, $profile);
 
             return true;
@@ -325,6 +343,7 @@ class User extends Model
             $this->name = $user["nome"];
             $this->email = $user["email"];
             $this->photo = $user["foto_perfil"];
+            $this->address = $user["endereco"] ?? null;
             $this->active = (int) $user["ativo"];
             $this->token = $this->createToken(
                 $this->id,
@@ -389,11 +408,28 @@ class User extends Model
         }
     }
 
+    public function listAdministrators(): ?array
+    {
+        try {
+            $stmt = Connect::getInstance()->prepare(
+                "SELECT id_usuario, nome, email, criado_em, ativo
+                 FROM usuario
+                 WHERE perfil = 'ADMIN'
+                 ORDER BY criado_em DESC, id_usuario DESC"
+            );
+            $stmt->execute();
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (\PDOException $exception) {
+            $this->errorMessage = "Não foi possível listar os administradores.";
+            return null;
+        }
+    }
+
     public function selectById(int $id): bool
     {
         try {
             $stmt = Connect::getInstance()->prepare(
-                "SELECT id_usuario, nome, email, senha_hash, foto_perfil, perfil, ativo
+                "SELECT id_usuario, nome, email, senha_hash, foto_perfil, endereco, perfil, ativo
                  FROM usuario
                  WHERE id_usuario = :id
                  LIMIT 1"

@@ -4,6 +4,9 @@
   const registerForm = document.getElementById("admin-register-form");
   const profileFeedback = document.getElementById("admin-profile-feedback");
   const registerFeedback = document.getElementById("admin-register-feedback");
+  const administratorsFeedback = document.getElementById("administrators-feedback");
+  const administratorsList = document.getElementById("administrators-list");
+  const refreshAdministrators = document.getElementById("refresh-administrators");
   const user = session.getUser();
 
   if (!user) return;
@@ -12,6 +15,49 @@
     element.className = `alert alert-${type}`;
     showFeedback(element, message, type);
   }
+
+  function escapeHtml(value) {
+    const element = document.createElement("span");
+    element.textContent = value == null ? "" : String(value);
+    return element.innerHTML;
+  }
+
+  async function loadAdministrators() {
+    refreshAdministrators.disabled = true;
+    administratorsList.innerHTML = '<tr><td colspan="4" class="text-muted">Carregando administradores...</td></tr>';
+    try {
+      const result = await api.request("users/administrators");
+      const administrators = result.data?.administrators || [];
+      if (administrators.length === 0) {
+        administratorsList.innerHTML = '<tr><td colspan="4" class="text-muted">Nenhum administrador cadastrado.</td></tr>';
+        return;
+      }
+
+      administratorsList.replaceChildren();
+      administrators.forEach((administrator) => {
+        const row = document.createElement("tr");
+        const createdAt = administrator.criado_em
+          ? new Date(administrator.criado_em).toLocaleDateString("pt-BR")
+          : "—";
+        row.innerHTML = `
+          <td>${escapeHtml(administrator.nome)}</td>
+          <td>${escapeHtml(administrator.email)}</td>
+          <td><span class="badge ${Number(administrator.ativo) === 1 ? "text-bg-success" : "text-bg-secondary"}">${Number(administrator.ativo) === 1 ? "Ativo" : "Inativo"}</span></td>
+          <td>${escapeHtml(createdAt)}</td>
+        `;
+        administratorsList.appendChild(row);
+      });
+      administratorsFeedback.hidden = true;
+    } catch (error) {
+      administratorsList.innerHTML = '<tr><td colspan="4" class="text-muted">Não foi possível carregar a lista.</td></tr>';
+      showMessage(administratorsFeedback, error.message, "danger");
+    } finally {
+      refreshAdministrators.disabled = false;
+    }
+  }
+
+  refreshAdministrators.addEventListener("click", loadAdministrators);
+  loadAdministrators();
 
   profileForm.elements.name.value = user.name || "";
   profileForm.elements.email.value = user.email || "";
@@ -91,6 +137,7 @@
       registerForm.reset();
       registerForm.classList.remove("was-validated");
       showMessage(registerFeedback, result.message || "Administrador cadastrado com sucesso.", "success");
+      await loadAdministrators();
     } catch (error) {
       showMessage(registerFeedback, error.message, "danger");
     } finally {

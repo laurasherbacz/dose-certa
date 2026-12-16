@@ -7,6 +7,25 @@ use Source\Support\Upload;
 
 class Users extends Api
 {
+    public function administratorsList(): void
+    {
+        if (!$this->authToken(1)) {
+            $this->call(401, "unauthorized", "É necessário autenticar-se como administrador.", "error")->back();
+            return;
+        }
+
+        $user = new User();
+        $administrators = $user->listAdministrators();
+        if ($administrators === null) {
+            $this->call(500, "internal_server_error", $user->getErrorMessage() ?? "Não foi possível listar os administradores.", "error")->back();
+            return;
+        }
+
+        $this->call(200, "success", "Administradores encontrados.", "success")->back([
+            "administrators" => $administrators,
+        ]);
+    }
+
     public function usersList(): void
     {
         $user = new User();
@@ -271,6 +290,7 @@ class Users extends Api
             "id" => $user->getId(),
             "name" => $user->getName(),
             "email" => $user->getEmail(),
+            "address" => $user->getAddress(),
             "photo" => $this->photoUrl($user->getPhoto()),
         ]);
     }
@@ -311,8 +331,12 @@ class Users extends Api
             return;
         }
 
+        $address = array_key_exists("address", $data) && is_string($data["address"])
+            ? trim($data["address"])
+            : null;
+
         $user = new User();
-        if (!$user->updateProfile($this->userAuthId, $name, $email, $currentPassword, $newPassword, $typeId)) {
+        if (!$user->updateProfile($this->userAuthId, $name, $email, $address, $currentPassword, $newPassword, $typeId)) {
             $message = $user->getErrorMessage() ?? "Não foi possível atualizar o perfil.";
             $code = match ($message) {
                 "Perfil não encontrado." => 404,

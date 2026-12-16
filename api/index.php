@@ -101,9 +101,12 @@ $route->get("/products-categories/list", "ProductsCategories:productsCategoriesL
 
 
 $route->get("/users/list", "Users:usersList");
+$route->get("/users/administrators", "Users:administratorsList");
 $route->post("/register","Users:register"); // Registrar usuário comum
 $route->post("/login","Users:auth"); // login de usuário comum
 $route->put("/update","Users:update"); // update de usuário comum
+$route->get("/users/me", "Users:me");
+$route->post("/users/photo", "Users:uploadPhoto");
 $route->post("/register-admin","Users:registerAdmin"); // Registrar usuário admin (somente proprietário)
 $route->post("/login-admin","Users:authAdmin"); // login de usuário admin
 $route->put("/update-admin","Users:updateAdmin"); // update de usuário admin
