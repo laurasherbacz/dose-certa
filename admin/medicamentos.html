@@ -22,7 +22,7 @@
   <main class="content">
     <div class="d-flex justify-content-between align-items-center mb-4">
       <h1 class="h3 mb-0">Catálogo de medicamentos</h1>
-      <div class="d-flex align-items-center gap-2"><span class="d-none d-sm-inline" data-user-name>Administrador</span><div class="avatar avatar-sm">A</div></div>
+      <div class="d-flex align-items-center gap-2"><span class="d-none d-sm-inline" data-user-name>Administrador</span><img data-user-photo class="rounded-circle d-none" style="width:38px;height:38px;object-fit:cover" alt="Foto do administrador"><div class="avatar avatar-sm" data-user-avatar>A</div></div>
     </div>
     <div id="catalog-feedback" class="alert" role="alert" hidden></div>
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
@@ -54,6 +54,28 @@
         </div>
         <div class="modal-footer"><button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary" type="submit">Salvar</button></div>
       </form>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="catalog-images-modal" tabindex="-1" aria-labelledby="catalog-images-title" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header"><h2 id="catalog-images-title" class="modal-title fs-5">Imagens do medicamento</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+      <div class="modal-body">
+        <form id="catalog-images-form">
+          <div id="catalog-images-feedback" class="alert" role="alert" hidden></div>
+          <label class="form-label fw-semibold" for="catalog-images-input">Adicionar imagens</label>
+          <input id="catalog-images-input" name="images[]" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" multiple>
+          <div class="form-text mb-3">JPEG, PNG ou WEBP; máximo de 5 MB por imagem e 10 por envio.</div>
+          <div id="catalog-images-preview" class="d-flex flex-wrap gap-2 mb-3"></div>
+          <button id="catalog-images-upload" class="btn btn-primary" type="submit" disabled>Enviar imagens</button>
+        </form>
+        <hr>
+        <h3 class="h6">Galeria salva</h3>
+        <div id="catalog-images-list" class="d-flex flex-wrap gap-3">
+          <p class="text-muted mb-0">Carregando imagens...</p>
+        </div>
+      </div>
     </div>
   </div>
 </div>

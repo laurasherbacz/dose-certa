@@ -6,7 +6,17 @@
   const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
   const formFeedback = document.getElementById("catalog-form-feedback");
   const categorySelect = document.getElementById("catalog-category");
+  const imagesModal = bootstrap.Modal.getOrCreateInstance(document.getElementById("catalog-images-modal"));
+  const imagesForm = document.getElementById("catalog-images-form");
+  const imagesInput = document.getElementById("catalog-images-input");
+  const imagesPreview = document.getElementById("catalog-images-preview");
+  const imagesList = document.getElementById("catalog-images-list");
+  const imagesFeedback = document.getElementById("catalog-images-feedback");
+  const imagesUpload = document.getElementById("catalog-images-upload");
   let catalogItems = [];
+  let selectedImages = [];
+  let previewUrls = [];
+  let currentCatalogItem = null;
 
   function showMessage(element, message, type) {
     element.className = `alert alert-${type}`;
@@ -61,6 +71,13 @@
       row.append(status);
 
       const actions = document.createElement("td");
+      const images = document.createElement("button");
+      images.type = "button";
+      images.className = "btn btn-sm btn-outline-secondary me-1";
+      images.textContent = "Imagens";
+      images.addEventListener("click", () => openImages(item));
+      actions.append(images);
+
       const edit = document.createElement("button");
       edit.type = "button";
       edit.className = "btn btn-sm btn-outline-primary me-1";
@@ -95,6 +112,140 @@
       cell.textContent = error.message;
     }
   }
+
+  function clearImagePreviews() {
+      previewUrls.forEach((url) => URL.revokeObjectURL(url));
+      previewUrls = [];
+      imagesPreview.replaceChildren();
+    }
+
+    function renderImagePreviews() {
+      clearImagePreviews();
+      selectedImages.forEach((file) => {
+        const url = URL.createObjectURL(file);
+        previewUrls.push(url);
+        const image = document.createElement("img");
+        image.src = url;
+        image.alt = `Prévia: ${file.name}`;
+        image.className = "rounded border";
+        image.style.cssText = "width:90px;height:90px;object-fit:cover";
+        imagesPreview.append(image);
+      });
+    }
+
+    function renderSavedImages(images) {
+      imagesList.replaceChildren();
+      if (images.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "text-muted mb-0";
+        empty.textContent = "Este medicamento ainda não possui imagens.";
+        imagesList.append(empty);
+        return;
+      }
+
+      images.forEach((image) => {
+        const card = document.createElement("div");
+        card.className = "border rounded p-2 text-center";
+        card.style.width = "150px";
+        const thumbnail = document.createElement("img");
+        thumbnail.src = image.url;
+        thumbnail.alt = image.texto_alt || currentCatalogItem.nome;
+        thumbnail.className = "rounded mb-2";
+        thumbnail.style.cssText = "width:120px;height:120px;object-fit:cover";
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "btn btn-sm btn-outline-danger w-100";
+        remove.textContent = "Remover";
+        remove.addEventListener("click", () => removeImage(image));
+        card.append(thumbnail, remove);
+        imagesList.append(card);
+      });
+    }
+
+    async function loadImages() {
+      imagesList.innerHTML = '<p class="text-muted mb-0">Carregando imagens...</p>';
+      try {
+        const result = await api.request(`catalogo-medicamentos/${currentCatalogItem.id_catalogo}/imagens`);
+        if (!Array.isArray(result.data)) throw new Error("A API retornou uma galeria inválida.");
+        renderSavedImages(result.data);
+      } catch (error) {
+        imagesList.replaceChildren();
+        const message = document.createElement("p");
+        message.className = "text-danger mb-0";
+        message.textContent = error.message;
+        imagesList.append(message);
+      }
+    }
+
+    function openImages(item) {
+      currentCatalogItem = item;
+      document.getElementById("catalog-images-title").textContent = `Imagens: ${item.nome}`;
+      imagesForm.reset();
+      selectedImages = [];
+      clearImagePreviews();
+      imagesUpload.disabled = true;
+      imagesFeedback.hidden = true;
+      imagesModal.show();
+      loadImages();
+    }
+
+    async function removeImage(image) {
+      if (!window.confirm("Remover esta imagem do medicamento?")) return;
+      try {
+        await api.request(`catalogo-medicamentos/${currentCatalogItem.id_catalogo}/imagens/${image.id_imagem}`, {
+          method: "DELETE"
+        });
+        await loadImages();
+        showMessage(imagesFeedback, "Imagem removida.", "success");
+      } catch (error) {
+        showMessage(imagesFeedback, error.message, "danger");
+      }
+    }
+
+    imagesInput.addEventListener("change", () => {
+      selectedImages = Array.from(imagesInput.files || []);
+      imagesFeedback.hidden = true;
+      if (selectedImages.length > 10
+        || selectedImages.some((file) => !["image/jpeg", "image/png", "image/webp"].includes(file.type)
+          || file.size > 5 * 1024 * 1024)) {
+        selectedImages = [];
+        imagesInput.value = "";
+        imagesUpload.disabled = true;
+        clearImagePreviews();
+        showMessage(imagesFeedback, "Selecione até 10 imagens JPEG, PNG ou WEBP, com no máximo 5 MB cada.", "danger");
+        return;
+      }
+      imagesUpload.disabled = selectedImages.length === 0;
+      renderImagePreviews();
+    });
+
+    imagesForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!currentCatalogItem || selectedImages.length === 0) return;
+
+      const body = new FormData();
+      selectedImages.forEach((file) => body.append("images[]", file));
+      imagesUpload.disabled = true;
+      try {
+        const result = await api.request(`catalogo-medicamentos/${currentCatalogItem.id_catalogo}/imagens`, {
+          method: "POST",
+          body
+        });
+        imagesInput.value = "";
+        selectedImages = [];
+        clearImagePreviews();
+        await loadImages();
+        showMessage(imagesFeedback, result.message || "Imagens enviadas.", "success");
+      } catch (error) {
+        showMessage(imagesFeedback, error.message, "danger");
+        imagesUpload.disabled = selectedImages.length === 0;
+      }
+    });
+
+  document.getElementById("catalog-images-modal").addEventListener("hidden.bs.modal", () => {
+    clearImagePreviews();
+    selectedImages = [];
+  });
 
   function openForm(item) {
     form.reset();

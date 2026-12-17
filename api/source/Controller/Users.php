@@ -366,9 +366,13 @@ class Users extends Api
 
     public function uploadPhoto (array $data): void
     {
-        if (!$this->authToken(2)) {
-            $this->call(401, "unauthorized", "Usuário não está autenticado (sem token ou token inválido).", "error")->back();
-            return;
+        $typeId = 1;
+        if (!$this->authToken(1)) {
+            $typeId = 2;
+            if (!$this->authToken(2)) {
+                $this->call(401, "unauthorized", "Usuário não está autenticado ou não tem permissão.", "error")->back();
+                return;
+            }
         }
 
         if (!isset($_FILES["photo"]) || !is_array($_FILES["photo"])) {
@@ -388,13 +392,15 @@ class Users extends Api
         try {
             $filename = $uploader->image($_FILES["photo"]);
         } catch (\RuntimeException $exception) {
-            $this->call(400, "bad_request", $exception->getMessage(), "error")->back();
+            $code = $exception->getCode() === 400 ? 400 : 500;
+            $status = $code === 400 ? "bad_request" : "internal_server_error";
+            $this->call($code, $status, $exception->getMessage(), "error")->back();
             return;
         }
 
         $photoPath = "uploads/users/" . $filename;
         $photoUrl = $this->photoUrl($photoPath);
-        if (!$user->updatePhoto($this->userAuthId, $photoPath)) {
+        if (!$user->updatePhoto($this->userAuthId, $photoPath, $typeId)) {
             $savedPath = $uploadDirectory . DIRECTORY_SEPARATOR . $filename;
             if (is_file($savedPath) && !unlink($savedPath)) {
                 error_log("Não foi possível remover a foto enviada após falha ao atualizar o perfil.");

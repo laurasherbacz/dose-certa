@@ -59,7 +59,9 @@
       const headers = { Accept: "application/json" };
       let requestBody;
       if (settings.body !== undefined) {
-        if (settings.format === "form") {
+        if (settings.body instanceof FormData) {
+          requestBody = settings.body;
+        } else if (settings.format === "form") {
           headers["Content-Type"] = "application/x-www-form-urlencoded; charset=UTF-8";
           const parameters = new URLSearchParams();
           Object.entries(settings.body).forEach(([key, value]) => {
@@ -233,8 +235,22 @@
       return;
     }
 
+    const userName = user.name || "Conta";
+    const initial = userName.trim().charAt(0).toUpperCase() || "U";
     document.querySelectorAll("[data-user-name]").forEach((element) => {
-      element.textContent = user.name || "Conta";
+      element.textContent = userName;
+    });
+    document.querySelectorAll("[data-user-avatar]").forEach((element) => {
+      element.textContent = initial;
+      element.classList.toggle("d-none", Boolean(user.photo));
+    });
+    document.querySelectorAll("[data-user-photo]").forEach((element) => {
+      if (user.photo) {
+        element.src = user.photo;
+        element.classList.remove("d-none");
+      } else {
+        element.classList.add("d-none");
+      }
     });
 
     document.querySelectorAll(".side .nav-link.mt-auto").forEach((link) => {

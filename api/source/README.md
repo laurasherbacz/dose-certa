@@ -124,3 +124,16 @@ COMMIT;
 Confirme que `owner_user_id` não ficou `NULL`; não execute novamente o `ALTER TABLE` se a coluna já existir.
 
 Para testar, autentique o proprietário em `POST /login-admin` e envie o token retornado como `Authorization: Bearer <token>` ao chamar `POST /register-admin`.
+
+## Upload de fotos e imagens
+
+Os endpoints abaixo recebem `multipart/form-data`; o cliente não deve definir manualmente o cabeçalho `Content-Type`.
+
+- `POST /users/photo` exige Bearer Token de usuário comum ou administrador e o campo `photo`. O arquivo substitui a foto da própria conta identificada pelo token; resposta: `data.photo` com a URL pública.
+- `GET /catalogo-medicamentos/{catalogo_id}/imagens` exige Bearer Token de administrador e retorna `data[]` com `id_imagem`, `id_catalogo`, `caminho` relativo e `url`.
+- `POST /catalogo-medicamentos/{catalogo_id}/imagens` exige Bearer Token de administrador e recebe um ou mais arquivos no campo `images[]`. Retorna os metadados e URLs criados.
+- `DELETE /catalogo-medicamentos/{catalogo_id}/imagens/{image_id}` exige Bearer Token de administrador; a imagem precisa pertencer ao item de catálogo informado.
+
+Imagens aceitas: JPEG, PNG e WEBP, até 5 MB por arquivo e no máximo 10 arquivos por envio. O backend valida o conteúdo da imagem, gera nomes aleatórios e armazena os arquivos fora do banco em `uploads/`. `api/.user.ini` configura limites compatíveis; após alterá-lo, aguarde o PHP-FPM/FastCGI recarregar a configuração.
+
+Para bancos existentes, aplique uma vez `data-base/migrations/etapa07_catalogo_medicamento_imagem.sql`. A criação completa do banco (`data-base/dose_certa.sql`) já cria a tabela filha `catalogo_medicamento_imagem`, relacionada a `catalogo_medicamento` por chave estrangeira.

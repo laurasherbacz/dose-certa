@@ -4,8 +4,11 @@
   const feedback = document.getElementById("profile-feedback");
   const photoFeedback = document.getElementById("photo-feedback");
   const photoInput = document.getElementById("profile-photo-input");
+  const uploadPhotoButton = document.getElementById("upload-profile-photo");
   const photo = document.getElementById("profile-photo");
   const avatar = document.getElementById("profile-avatar");
+  let selectedPhoto = null;
+  let previewUrl = null;
 
   function showMessage(element, message, type) {
     element.className = `alert alert-${type}`;
@@ -18,11 +21,20 @@
     document.querySelectorAll("[data-user-name]").forEach((element) => {
       element.textContent = safeName;
     });
-    document.querySelectorAll("[data-user-initial]").forEach((element) => {
+    document.querySelectorAll("[data-user-avatar]").forEach((element) => {
       element.textContent = initial;
+      element.classList.toggle("d-none", Boolean(photoUrl));
     });
     avatar.textContent = initial;
 
+    document.querySelectorAll("[data-user-photo]").forEach((element) => {
+      if (photoUrl) {
+        element.src = photoUrl;
+        element.classList.remove("d-none");
+      } else {
+        element.classList.add("d-none");
+      }
+    });
     if (photoUrl) {
       photo.src = photoUrl;
       photo.classList.remove("d-none");
@@ -96,26 +108,44 @@
   });
 
   photoInput.addEventListener("change", async () => {
-    if (!photoInput.files || !photoInput.files[0]) return;
+    selectedPhoto = photoInput.files && photoInput.files[0] ? photoInput.files[0] : null;
+    uploadPhotoButton.disabled = !selectedPhoto;
+    photoFeedback.hidden = true;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
 
+    if (!selectedPhoto) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(selectedPhoto.type) || selectedPhoto.size > 5 * 1024 * 1024) {
+      selectedPhoto = null;
+      photoInput.value = "";
+      uploadPhotoButton.disabled = true;
+      showMessage(photoFeedback, "Selecione uma imagem JPEG, PNG ou WEBP de até 5 MB.", "danger");
+      return;
+    }
+
+    previewUrl = URL.createObjectURL(selectedPhoto);
+    photo.src = previewUrl;
+    photo.classList.remove("d-none");
+    avatar.classList.add("d-none");
+  });
+
+  uploadPhotoButton.addEventListener("click", async () => {
+    if (!selectedPhoto) return;
     const formData = new FormData();
-    formData.append("photo", photoInput.files[0]);
-    const uploadUrl = new URL("../api/users/photo", document.currentScript.src);
-    const token = session.getToken();
+    formData.append("photo", selectedPhoto);
+    uploadPhotoButton.disabled = true;
     try {
-      const response = await fetch(uploadUrl, {
-        method: "POST",
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-        body: formData
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message || "Não foi possível enviar a foto.");
+      const result = await api.request("users/photo", { method: "POST", body: formData });
       setIdentity(form.elements.name.value, result.data.photo);
       const user = session.getUser();
-      if (user) session.saveSession(token, { ...user, photo: result.data.photo });
+      if (user) session.saveSession(session.getToken(), { ...user, photo: result.data.photo });
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = null;
+      selectedPhoto = null;
+      photoInput.value = "";
       showMessage(photoFeedback, result.message || "Foto atualizada com sucesso.", "success");
     } catch (error) {
       showMessage(photoFeedback, error.message, "danger");
+      uploadPhotoButton.disabled = false;
     }
   });
 

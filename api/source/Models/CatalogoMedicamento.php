@@ -206,4 +206,80 @@ class CatalogoMedicamento
             return false;
         }
     }
+
+    public function listImages(int $catalogId): ?array
+    {
+        try {
+            $stmt = Connect::getInstance()->prepare(
+                "SELECT id_imagem, id_catalogo, caminho, texto_alt, ordem, criado_em
+                 FROM catalogo_medicamento_imagem
+                 WHERE id_catalogo = :id_catalogo
+                 ORDER BY ordem ASC, id_imagem ASC"
+            );
+            $stmt->execute([':id_catalogo' => $catalogId]);
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $exception) {
+            $this->errorMessage = $exception->getMessage();
+            return null;
+        }
+    }
+
+    public function insertImage(int $catalogId, string $path, ?string $altText = null): int|false
+    {
+        try {
+            $stmt = Connect::getInstance()->prepare(
+                "INSERT INTO catalogo_medicamento_imagem
+                 (id_catalogo, caminho, texto_alt)
+                 VALUES (:id_catalogo, :caminho, :texto_alt)"
+            );
+            $stmt->execute([
+                ':id_catalogo' => $catalogId,
+                ':caminho' => $path,
+                ':texto_alt' => $altText
+            ]);
+            return (int)Connect::getInstance()->lastInsertId();
+        } catch (PDOException $exception) {
+            $this->errorMessage = $exception->getMessage();
+            return false;
+        }
+    }
+
+    public function findImage(int $catalogId, int $imageId): object|false|null
+    {
+        try {
+            $stmt = Connect::getInstance()->prepare(
+                "SELECT id_imagem, caminho
+                 FROM catalogo_medicamento_imagem
+                 WHERE id_catalogo = :id_catalogo AND id_imagem = :id_imagem
+                 LIMIT 1"
+            );
+            $stmt->execute([
+                ':id_catalogo' => $catalogId,
+                ':id_imagem' => $imageId
+            ]);
+            $record = $stmt->fetch(PDO::FETCH_OBJ);
+            return $record ?: false;
+        } catch (PDOException $exception) {
+            $this->errorMessage = $exception->getMessage();
+            return null;
+        }
+    }
+
+    public function deleteImage(int $catalogId, int $imageId): bool
+    {
+        try {
+            $stmt = Connect::getInstance()->prepare(
+                "DELETE FROM catalogo_medicamento_imagem
+                 WHERE id_catalogo = :id_catalogo AND id_imagem = :id_imagem"
+            );
+            $stmt->execute([
+                ':id_catalogo' => $catalogId,
+                ':id_imagem' => $imageId
+            ]);
+            return $stmt->rowCount() > 0;
+        } catch (PDOException $exception) {
+            $this->errorMessage = $exception->getMessage();
+            return false;
+        }
+    }
 }

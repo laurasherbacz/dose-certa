@@ -206,15 +206,22 @@ class User extends Model
         }
     }
 
-    public function updatePhoto(int $id, string $photo): bool
+    public function updatePhoto(int $id, string $photo, int $typeId = 2): bool
     {
+        $profile = $this->profileForType($typeId);
+        if ($profile === null) {
+            $this->errorMessage = "Tipo de usuário inválido.";
+            return false;
+        }
+
         try {
             $query = "UPDATE usuario
                       SET foto_perfil = :photo
-                      WHERE id_usuario = :id AND perfil = 'USUARIO' AND ativo = 1";
+                      WHERE id_usuario = :id AND perfil = :profile AND ativo = 1";
             $stmt = Connect::getInstance()->prepare($query);
             $stmt->bindValue(":photo", $photo);
             $stmt->bindValue(":id", $id, PDO::PARAM_INT);
+            $stmt->bindValue(":profile", $profile, PDO::PARAM_STR);
             $stmt->execute();
 
             if ($stmt->rowCount() < 1) {
