@@ -1,105 +1,56 @@
-# 📁 api/source/
+# API do Dose Certa
 
-## O Código-Fonte — Organização MVC
+O backend é uma API PHP que atende a interface em `../..`. A entrada HTTP fica em `api/index.php`; `api/.htaccess` encaminha as rotas para esse arquivo e preserva o cabeçalho `Authorization`. O roteador ativo é o CoffeeCode Router carregado pelo Composer.
 
----
+## Organização do código
 
-### 🎯 Para que serve esta pasta?
+| Pasta | Responsabilidade |
+| --- | --- |
+| `Controller/` | Recebe parâmetros, autentica e autoriza operações, e produz respostas HTTP |
+| `Models/` | Consultas e gravações no MySQL usando PDO |
+| `Core/` | Conexão PDO, classe base de Model e operações JWT |
+| `Support/` | Helpers globais e validação/armazenamento de uploads |
+| `Config/` | URL base, conexão com o banco e chave de assinatura local |
 
-A pasta `source/` contém **todo o código-fonte** escrito por nós, organizado seguindo o padrão **MVC**.
-Cada subpasta tem uma responsabilidade clara e específica.
+O Composer mapeia o namespace `Source\` para `source/` e carrega `Support/Helpers.php` e `Config/Config.php`. As consultas normalmente passam pelos Controllers e Models, mas alguns controllers legados mantêm seu próprio formato de resposta.
 
----
+## Instalação e configuração
 
-### 📂 Estrutura desta pasta
+1. Inicie Apache e MySQL e crie o banco conforme [`data-base/README.md`](../../data-base/README.md).
+2. Configure URL e conexão do banco em `source/Config/Config.php`.
+3. Se a pasta `vendor/` ou `vendor/autoload.php` não estiver disponível, execute `composer install` dentro de `api/`.
+4. A URL base configurada deve corresponder ao endereço pelo qual a aplicação é servida. Em ambiente local, a função `url()` usa a configuração de teste quando o host é `localhost`.
 
-```
-source/
-├── Config/         ← Configurações do sistema (banco, constantes)
-├── Controller/     ← Controllers — recebem requisições e retornam respostas
-├── Core/           ← Núcleo — classes fundamentais do framework (Router, Connect)
-├── Models/         ← Models — representam as tabelas do banco de dados
-└── Support/        ← Helpers — funções utilitárias auxiliares
-```
+Não registre credenciais nem a chave JWT de produção no controle de versão. A API exige PHP 8.1 conforme `composer.json`, PDO e o driver PDO MySQL.
 
----
+## Autenticação e perfis
 
-### 🧩 Como as pastas se relacionam?
+Tokens JWT são enviados no cabeçalho:
 
-```
-Requisição HTTP
-      ↓
-[Core/Router.php]       → Analisa a URL e encontra o Controller certo
-      ↓
-[Controller/Api.php]    → Executa a lógica de negócio
-      ↓
-[Models/User.php]       → Consulta/salva dados no banco
-      ↓
-[Core/Connect.php]      → Fornece a conexão PDO com o banco
-      ↓
-[Config/Config.php]     → Fornece as credenciais e configurações
-      ↓
-[Support/Helpers.php]   → Funções auxiliares usadas em qualquer lugar
+```http
+Authorization: Bearer <token>
 ```
 
----
+| Rota | Acesso e finalidade |
+| --- | --- |
+| `POST /register` | Cria uma conta comum |
+| `POST /login` | Autentica uma conta comum |
+| `POST /login-admin` | Autentica uma conta administradora |
+| `POST /register-admin` | Cadastra administradores; exige token do proprietário |
+| `GET /users/me` | Lê o perfil do usuário comum autenticado |
+| `PUT /update` | Atualiza dados do usuário autenticado |
+| `PUT /update-admin` | Atualiza dados do administrador autenticado |
+| `GET /users/list` | Retorna contagens por perfil, não a lista de dados pessoais |
+| `GET /users/administrators` | Lista administradores; exige token de administrador |
 
-### 📖 Conceito: Namespaces em PHP
+Para alterar a senha pelo perfil, envie `current_password` e `new_password`; a nova senha deve ter pelo menos 8 caracteres. O perfil comum também aceita `address`.
 
-Cada pasta corresponde a um **namespace** (espaço de nomes) no PHP.
-Namespaces organizam as classes e evitam conflitos de nomes.
+### Preparar o primeiro proprietário
 
-```php
-// A classe User está no namespace source\Models
-namespace source\Models;
+Não há senha padrão válida para o administrador de demonstração: o hash no SQL é fictício. Para criar um proprietário local:
 
-class User
-{
-    // ...
-}
-```
-
-Para usar essa classe em outro arquivo:
-```php
-use source\Models\User;
-
-$usuario = new User();
-```
-
-> 💡 O **Composer** faz o carregamento automático (autoload) das classes baseado nos namespaces.
-
----
-
-> 📚 Acesse cada subpasta para entender sua responsabilidade em detalhes.
-
-## Rotas de usuário
-
-- `GET /users/list` retorna somente contagens agregadas de usuários comuns e administradores ativos, sem dados das contas.
-- `POST /register` cadastra um usuário comum; `POST /login` autentica usuário comum.
-- `POST /login-admin` autentica um administrador.
-- `PUT /update` atualiza o perfil do usuário autenticado; `PUT /update-admin` atualiza o perfil do administrador autenticado.
-- `POST /register-admin` exige Bearer Token do proprietário definido em `admin_setup_state.owner_user_id`.
-
-O banco precisa ter um administrador proprietário ativo definido em `admin_setup_state.owner_user_id`. No script de criação, o administrador de exemplo é associado como proprietário; substitua-o por uma conta com senha válida antes de autenticar. Para bancos existentes, adicione a coluna e associe o proprietário:
-
-```sql
-ALTER TABLE admin_setup_state
-  ADD COLUMN owner_user_id INT UNSIGNED NULL,
-  ADD CONSTRAINT fk_admin_setup_owner
-    FOREIGN KEY (owner_user_id) REFERENCES usuario (id_usuario)
-    ON UPDATE CASCADE ON DELETE RESTRICT;
-
-UPDATE admin_setup_state
-   SET owner_user_id = (
-     SELECT id_usuario FROM usuario
-      WHERE email = 'email-do-proprietario@exemplo.com'
-        AND perfil = 'ADMIN' AND ativo = 1
-      LIMIT 1
-   )
- WHERE id = 1;
-```
-
-Se ainda não houver uma conta de administrador com senha conhecida, crie uma conta pela rota `POST /register` e, usando um cliente SQL com acesso ao banco, promova essa conta e defina-a como proprietária:
+1. Cadastre uma conta real pela tela de cadastro ou por `POST /register`.
+2. Em um cliente MySQL, promova a conta ativa e associe-a como proprietária:
 
 ```sql
 START TRANSACTION;
@@ -121,19 +72,36 @@ UPDATE admin_setup_state
 COMMIT;
 ```
 
-Confirme que `owner_user_id` não ficou `NULL`; não execute novamente o `ALTER TABLE` se a coluna já existir.
+Confirme que `owner_user_id` aponta para a conta correta. Se o banco for de uma versão anterior e não tiver essa coluna, compare sua estrutura com `data-base/dose_certa.sql` e adicione a coluna e a FK antes de executar a associação. Não repita um `ALTER TABLE` já aplicado.
 
-Para testar, autentique o proprietário em `POST /login-admin` e envie o token retornado como `Authorization: Bearer <token>` ao chamar `POST /register-admin`.
+## Recursos da API
 
-## Upload de fotos e imagens
+As rotas completas são declaradas em `api/index.php`. Os recursos centrais incluem:
 
-Os endpoints abaixo recebem `multipart/form-data`; o cliente não deve definir manualmente o cabeçalho `Content-Type`.
+- Medicamentos e horários: `/medicamentos`, `/horarios-medicamentos`.
+- Doses: `/registros-doses`.
+- Receitas e vínculos: `/receitas`, `/receitas-medicamentos`.
+- Gastos: `/gastos`.
+- Catálogo: `/catalogo-medicamentos`.
+- FAQs e categorias: `/faqs`, `/faqs-categories`.
 
-- `POST /users/photo` exige Bearer Token de usuário comum ou administrador e o campo `photo`. O arquivo substitui a foto da própria conta identificada pelo token; resposta: `data.photo` com a URL pública.
-- `GET /catalogo-medicamentos/{catalogo_id}/imagens` exige Bearer Token de administrador e retorna `data[]` com `id_imagem`, `id_catalogo`, `caminho` relativo e `url`.
-- `POST /catalogo-medicamentos/{catalogo_id}/imagens` exige Bearer Token de administrador e recebe um ou mais arquivos no campo `images[]`. Retorna os metadados e URLs criados.
-- `DELETE /catalogo-medicamentos/{catalogo_id}/imagens/{image_id}` exige Bearer Token de administrador; a imagem precisa pertencer ao item de catálogo informado.
+As listas e operações de escrita variam por recurso. Consulte as declarações de rota e validações do Controller correspondente antes de integrar outro cliente. A maioria das respostas inclui `code`, `status`, `message` e `data`; controllers legados podem diferir.
 
-Imagens aceitas: JPEG, PNG e WEBP, até 5 MB por arquivo e no máximo 10 arquivos por envio. O backend valida o conteúdo da imagem, gera nomes aleatórios e armazena os arquivos fora do banco em `uploads/`. `api/.user.ini` configura limites compatíveis; após alterá-lo, aguarde o PHP-FPM/FastCGI recarregar a configuração.
+## Upload de fotos e galeria
 
-Para bancos existentes, aplique uma vez `data-base/migrations/etapa07_catalogo_medicamento_imagem.sql`. A criação completa do banco (`data-base/dose_certa.sql`) já cria a tabela filha `catalogo_medicamento_imagem`, relacionada a `catalogo_medicamento` por chave estrangeira.
+Envie arquivos com `multipart/form-data`. O cliente deve passar `FormData` e deixar o navegador definir o cabeçalho `Content-Type` e seu boundary.
+
+| Método e rota | Campo/Formato | Permissão |
+| --- | --- | --- |
+| `POST /users/photo` | `photo` (um arquivo) | Usuário ou administrador; atualiza a conta identificada pelo token |
+| `GET /catalogo-medicamentos/{catalogo_id}/imagens` | Sem arquivo | Administrador |
+| `POST /catalogo-medicamentos/{catalogo_id}/imagens` | `images[]` (um ou mais arquivos) | Administrador |
+| `DELETE /catalogo-medicamentos/{catalogo_id}/imagens/{image_id}` | IDs na rota | Administrador; a imagem precisa pertencer ao item indicado |
+
+Imagens aceitas: JPEG, PNG e WEBP; até 5 MB cada e no máximo 10 arquivos por envio. `Source\Support\Upload` verifica o conteúdo, gera o nome no servidor e grava os arquivos em `uploads/`. Os Controllers persistem apenas o caminho relativo e metadados; a resposta de listagem inclui a URL pública. Falhas de inserção removem os arquivos recém-enviados; ao substituir uma foto, o arquivo antigo só é removido após atualizar o banco.
+
+`api/.user.ini` configura `upload_max_filesize`, `post_max_size` e `max_file_uploads`. Se alterar esses limites, aguarde o PHP/FastCGI recarregar a configuração. O diretório de uploads deve ser gravável pelo processo do servidor web.
+
+## Testes
+
+Não há configuração de PHPUnit nem suíte automatizada no repositório. Use a verificação manual descrita no README principal e teste especialmente autorização, formatos rejeitados, persistência da galeria após recarregar e remoção de uma imagem sem afetar as demais.

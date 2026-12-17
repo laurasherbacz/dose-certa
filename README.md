@@ -1,74 +1,89 @@
-# Dose Certa - Sistema para Controle de Medicamentos
+# Dose Certa
 
-Front-end (layout) do sistema **Dose Certa**, desenvolvido no curso de Desenvolvimento Front-end (Bolsa Futuro Digital).
+Aplicação web para organizar o uso de medicamentos. Pessoas usuárias podem manter seus medicamentos, horários, doses, receitas, gastos e perfil; administradores mantêm o catálogo e o conteúdo de FAQ.
 
-## Visão geral
-Ajuda pessoas que usam medicamentos regularmente a organizar seus tratamentos: cadastro de medicamentos, dosagens, horários e duração, lembretes, controle de estoque, gastos e renovação de receitas, com interface simples e acessível e possibilidade de acompanhamento por familiares ou cuidadores.
+## Funcionalidades implementadas
 
-## Público-alvo
-- **Adultos/jovens** com tratamentos contínuos.
-- **Idosos**, com interface acessível e acompanhamento por familiares ou cuidadores autorizados.
+- Cadastro e autenticação separados para usuários e administradores.
+- Área do usuário: medicamentos e horários, registro diário de doses, receitas, gastos e perfil.
+- Foto de perfil para usuário e administrador.
+- Área administrativa: painel, catálogo de medicamentos, galeria de imagens do catálogo, FAQs, categorias de FAQ e perfil.
+- Cadastro de outros administradores pelo proprietário da conta.
+- A API e o banco incluem compartilhamento de acesso com cuidadores.
 
-## Funcionalidades previstas
-Cadastrar, editar e excluir medicamentos; visualizar lembretes; registrar doses; controlar estoque, gastos e receitas; compartilhar acesso; consultar histórico.
+As páginas públicas (`index.html`, `sobre.html`, `contato.html`, `faq.html`, `cadastro.html` e `login.html`) apresentam o serviço e os formulários de entrada. O backend fica em `api/`; a interface usa JavaScript sem framework de aplicação.
 
-## Estrutura do projeto
-- **Área pública:** `index.html` (Home), `sobre.html`, `contato.html`, `faq.html`, `cadastro.html`, `login.html`
-- **Área da aplicação** (`app/`): medicamentos, horários, receitas, gastos e painel integrados; perfil ainda é demonstrativo
-- **Área administrativa** (`admin/`): dashboard, catálogo de medicamentos, FAQs/categorias e perfil integrados à API
-- `css/style.css` (tema verde) e `js/main.js` (sessão, cliente HTTP e validação de formulários)
+## Estrutura
+
+```text
+.
+├── index.html, cadastro.html, login.html, sobre.html, contato.html, faq.html
+├── app/                  Telas autenticadas de usuário
+├── admin/                Telas autenticadas de administração
+├── css/                  Estilos
+├── js/                   Cliente HTTP e lógica das telas
+├── api/
+│   ├── index.php         Rotas HTTP
+│   ├── source/           Controllers, Models, Core, Config e Support
+│   └── vendor/           Dependências Composer
+└── data-base/            Esquema, dados de exemplo e migrações
+```
 
 ## Tecnologias
-HTML5, CSS3, JavaScript, Bootstrap 5.3 (via CDN), PHP e MySQL.
 
-## Como executar
-1. Inicie Apache e MySQL pelo WAMP.
-2. Importe `data-base/dose_certa.sql` somente para criar um banco novo: esse arquivo começa removendo e recriando `dose_certa`.
-3. Confira a URL e as credenciais do banco em `api/source/Config/config.php`.
-4. Acesse o site pelo Apache, por exemplo `http://localhost/dose-certa/cadastro.html`; não abra as páginas diretamente como `file://`.
+- HTML, CSS e JavaScript.
+- Bootstrap 5.3 carregado por CDN.
+- PHP 8.1 (versão declarada em `api/composer.json`), PDO e MySQL.
+- CoffeeCode Router e Firebase JWT, instalados pelo Composer.
 
-## Integração e autenticação
+## Executar localmente
 
-O cadastro comum usa `POST /api/register`; o login de usuário usa `POST /api/login` e o administrativo usa `POST /api/login-admin`. A API também oferece `POST /api/register-admin`, protegido pelo proprietário cadastrado no banco. Um login bem-sucedido retorna o token em `data.token`, armazenado em `localStorage` pela sessão compartilhada. As páginas de `app/` e `admin/` exigem uma sessão do perfil correspondente; sair limpa a sessão. A API continua responsável por validar o token e a autorização.
+1. Coloque o projeto dentro da raiz pública do Apache (por exemplo, `www` do WAMP) e inicie Apache e MySQL.
+2. Crie o banco importando [`data-base/dose_certa.sql`](data-base/dose_certa.sql). **Esse script apaga e recria o banco `dose_certa`; não o execute sobre um banco com dados que deseja preservar.**
+3. Configure URL e conexão MySQL em `api/source/Config/Config.php`. Não publique credenciais ou uma chave JWT de produção.
+4. Se `api/vendor/autoload.php` não existir, execute `composer install` dentro de `api/`.
+5. Acesse `http://localhost/dose-certa/` pelo Apache. Não abra a aplicação usando `file://`.
 
-| Recurso | Listagem | Cadastro | Edição | Exclusão |
-| --- | --- | --- | --- | --- |
-| Medicamentos | `GET /api/medicamentos/list` | `POST /api/medicamentos/` | `PUT /api/medicamentos/{id}` | `DELETE /api/medicamentos/{id}` |
-| Horários | `GET /api/horarios-medicamentos/list` | `POST /api/horarios-medicamentos/` | `PUT /api/horarios-medicamentos/{id}` | `DELETE /api/horarios-medicamentos/{id}` |
-| Receitas | `GET /api/receitas/list` | `POST /api/receitas/` | `PUT /api/receitas/{id}` | `DELETE /api/receitas/{id}` |
-| Gastos | `GET /api/gastos/list` | `POST /api/gastos/` | `PUT /api/gastos/{id}` | `DELETE /api/gastos/{id}` |
-| Catálogo administrativo | `GET /api/catalogo-medicamentos/list` | `POST /api/catalogo-medicamentos/` | `PUT /api/catalogo-medicamentos/{id}` | `DELETE /api/catalogo-medicamentos/{id}` |
-| FAQs administrativas | `GET /api/faqs/list` | `POST /api/faqs/insert` | `PUT /api/faqs/update/{faqId}` | `DELETE /api/faqs/{faqId}` |
-| Categorias de FAQ | `GET /api/faqs-categories/list` | `POST /api/faqs-categories/create` | `PUT /api/faqs-categories/update/{categoryId}` | `DELETE /api/faqs-categories/{categoryId}` |
+Para um banco já existente, aplique apenas as migrações necessárias; não importe o script completo de criação. Consulte [`data-base/README.md`](data-base/README.md).
 
-As telas de medicamentos, horários, receitas e gastos usam essas rotas e enviam `Authorization: Bearer <token>`. As telas administrativas também enviam o token e carregam indicadores, catálogo, FAQs, categorias e perfil da API. Na listagem de FAQs, usuários públicos recebem somente as perguntas publicadas; a sessão administrativa também recebe os rascunhos para edição. O catálogo usa as categorias retornadas junto aos itens existentes. O perfil é atualizado por `PUT /api/update-admin`; o cadastro de outro administrador usa `POST /api/register-admin` e continua autorizado exclusivamente pelo backend para o proprietário. A contagem do dashboard vem de `GET /api/users/list`; não há listagem de dados pessoais dos usuários ou mensagens de contato nessa API. As operações de escrita do catálogo e das FAQs usam `application/x-www-form-urlencoded`, formato lido pelo roteador PHP; a atualização do perfil e o login usam JSON.
+### Primeira conta administrativa
 
-As operações de escrita da área comum também usam `application/x-www-form-urlencoded`; a lista vazia de medicamentos de uma receita é enviada para permitir remover vínculos ao editar. O painel gera os registros de dose do dia por `POST /api/registros-doses/gerar/{id_titular}/{data_prevista}`, lê os registros com `GET /api/registros-doses/{id_titular}/{data_prevista}` e marca uma dose como tomada com `PUT /api/registros-doses/{id_registro}`. Os indicadores do painel comum vêm das listas de medicamentos, receitas e gastos; receitas vencidas ou com validade nos próximos sete dias aparecem para renovação. Respostas de erro da API e falhas de conexão são exibidas; telas ainda não integradas mostram um aviso de dados demonstrativos.
+O banco inclui dados de exemplo, mas os hashes de senha do administrador de exemplo são fictícios e não representam uma senha de login. Crie uma conta pela tela de cadastro, promova-a a administradora e defina-a como proprietária conforme o procedimento em [`api/source/README.md`](api/source/README.md). O proprietário é necessário para cadastrar outros administradores.
 
-### Roteiro de verificação manual
+## API
 
-| Verificação | Ação | Resultado esperado |
-| --- | --- | --- |
-| Cadastro | Enviar nome, e-mail e senha em `cadastro.html` | API responde `201`; mensagem orienta fazer login |
-| Login | Enviar credenciais válidas em `login.html` | Token salvo e navegação ao painel |
-| Proteção | Abrir uma página de `app/` sem sessão | Redirecionamento para login |
-| Medicamentos/horários/receitas | Criar, listar, editar e excluir em suas telas | Alterações persistem após recarregar; erros não exibem sucesso |
-| Gastos | Criar, listar, editar e excluir compras; consultar totais do mês atual e anterior | Gastos e totais correspondem aos registros do usuário |
-| Painel | Abrir o painel e marcar uma dose pendente como tomada | Indicadores e doses correspondem à API; status permanece atualizado |
-| Área administrativa | Abrir dashboard, catálogo, FAQs e perfil com uma sessão admin | Indicadores carregam da API; catálogo e FAQs permitem cadastrar, editar e inativar/excluir; perfil permite atualizar dados |
-| Cadastro de administrador | Enviar o formulário no perfil com a conta proprietária | API cria o administrador; outros perfis recebem erro de autorização sem exibir sucesso |
-| Logout | Usar “Sair” em uma página protegida | Sessão removida e retorno ao login |
+As rotas são publicadas sob `/api`. As operações protegidas recebem `Authorization: Bearer <token>`. O cliente HTTP compartilhado e o fluxo de sessão estão em `js/main.js`.
 
-O roteiro requer o Apache, o MySQL e uma conta de teste. Resultados simulados não são usados pela aplicação.
+| Grupo | Exemplos de operações |
+| --- | --- |
+| Contas e perfis | `POST /register`, `POST /login`, `POST /login-admin`, `GET /users/me`, `PUT /update`, `PUT /update-admin` |
+| Medicamentos e rotina | `/medicamentos`, `/horarios-medicamentos`, `/registros-doses` |
+| Receitas e gastos | `/receitas`, `/receitas-medicamentos`, `/gastos` |
+| Administração | `/catalogo-medicamentos`, `/faqs`, `/faqs-categories`, `/users/administrators` |
+| Imagens | `POST /users/photo` e `/catalogo-medicamentos/{id}/imagens` |
 
-### Evidências obtidas nesta integração
+O contrato, os métodos e as permissões das rotas de perfil e imagem estão detalhados em [`api/source/README.md`](api/source/README.md). Algumas rotas de exercícios também existem em `api/index.php`; a tabela acima resume os recursos centrais do Dose Certa.
 
-| Teste | Evidência | Resultado |
-| --- | --- | --- |
-| Login com credenciais inválidas | Requisição real a `POST /api/login` pelo navegador | API respondeu `401`; a mensagem de credenciais inválidas apareceu no formulário |
-| Proteção da tela | Abertura real de `app/medicamentos.html` sem sessão | Redirecionamento para `login.html` |
-| Proteção da API | `GET /api/medicamentos/list` sem token | API respondeu `401` com `data: null` |
-| Cadastro, login válido e logout | Fluxo visual com respostas de API interceptadas no navegador | Formulário de cadastro mostrou confirmação; login salvou a sessão e logout removeu os dados |
-| Operações nas telas integradas | Fluxo visual com respostas de API interceptadas no navegador | Formulários e feedbacks foram exercitados; persistência em gastos e no painel deve ser verificada com a API e o MySQL locais |
+## Banco e arquivos enviados
 
-As interceptações da tabela foram apenas testes do navegador e não estão no código do produto. O fluxo CRUD persistente deve ser validado com uma conta de teste e o banco local configurado.
+`data-base/dose_certa.sql` cria as tabelas de usuários, medicamentos, horários, doses, receitas, gastos, compartilhamentos, FAQs e mensagens de contato, além das views e dados de exemplo. A galeria usa a tabela filha `catalogo_medicamento_imagem`, com relação 1:N com `catalogo_medicamento`.
+
+As imagens ficam no sistema de arquivos em `uploads/`; o banco guarda seus caminhos relativos e metadados. O backend aceita JPEG, PNG e WEBP, até 5 MB por imagem. Os limites do PHP estão em `api/.user.ini`.
+
+## Verificação
+
+Não há suíte de testes automatizados configurada no repositório. Para uma verificação manual, use uma conta local:
+
+1. Cadastre uma conta comum, entre e confirme o carregamento e a atualização do perfil.
+2. Envie uma foto de perfil e confirme que ela permanece visível após recarregar.
+3. Crie/edite medicamentos, horários, receitas e gastos; confirme que os dados permanecem após recarregar.
+4. Entre como administradora proprietária; teste catálogo, imagens, FAQs e perfil.
+5. Envie duas imagens a um item do catálogo, recarregue a galeria, remova uma e confirme que a outra permanece.
+6. Confirme que uma sessão ausente ou de perfil diferente não acessa operações protegidas.
+
+## Documentação por área
+
+- [API e autenticação](api/source/README.md)
+- [Núcleo PHP](api/source/Core/README.MD)
+- [Configuração](api/source/Config/README.md)
+- [Banco de dados e migrações](data-base/README.md)
